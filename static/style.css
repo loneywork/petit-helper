@@ -190,8 +190,8 @@ section > p.empty, section > .empty { line-height: 1.5; }
   border: 1px solid var(--line); box-shadow: var(--shadow-1);
 }
 .shot.bad { border-color: var(--bad); }
-.shot.busy img { opacity: .55; }
-.shot img { display: block; width: 100%; height: 64px; object-fit: cover; object-position: right; }
+.shot.busy img, .shot.busy video { opacity: .55; }
+.shot img, .shot video { display: block; width: 100%; height: 64px; object-fit: cover; object-position: right; }
 .shot .st { font-size: .75rem; font-weight: 700; padding: 3px 8px 4px; color: var(--muted); line-height: 1.35; font-variant-numeric: tabular-nums;
   overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .shot.bad .st { color: var(--bad); white-space: normal; }

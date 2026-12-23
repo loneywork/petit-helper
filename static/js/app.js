@@ -321,19 +321,22 @@ const label = n => n === NONFOOD ? t("not_food") : (nameInfo.get(n) || {}).loc |
 const resolveName = raw => nameByLabel.get(normQ(raw)) || nameByLabel.get(raw.trim().toLowerCase()) || raw.trim();
 const nbName = n => nbNames[n] || n;
 
-// ---- ввод картинок: вставка на любой вкладке, без перехода
+// ---- ввод картинок и записей экрана: вставка на любой вкладке, без перехода
+const isVideo = f => f.type.startsWith("video/") || /\.(mp4|mkv|webm|mov|avi)$/i.test(f.name || "");
+const isMedia = f => !!f && (f.type.startsWith("image/") || isVideo(f));
+const addFile = f => isVideo(f) ? addVideo(f) : addShot(f);
 document.addEventListener("paste", e => {
   const hasText = [...(e.clipboardData?.items || [])].some(i => i.type === "text/plain");
   if (e.target.closest && e.target.closest("input, textarea") && hasText) return;
-  const files = [...(e.clipboardData?.items || [])].filter(i => i.type.startsWith("image/")).map(i => i.getAsFile());
+  const files = [...(e.clipboardData?.items || [])].filter(i => i.kind === "file").map(i => i.getAsFile()).filter(isMedia);
   if (files.length && state.tab === "flowers") { e.preventDefault(); flowerFiles(files); return; }
-  if (files.length) { e.preventDefault(); files.forEach(f => addShot(f)); }
+  if (files.length) { e.preventDefault(); files.forEach(addFile); }
 });
 const drop = $("#drop");
 ["dragenter", "dragover"].forEach(x => drop.addEventListener(x, e => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach(x => drop.addEventListener(x, e => { e.preventDefault(); drop.classList.remove("over"); }));
-drop.addEventListener("drop", e => [...e.dataTransfer.files].filter(f => f.type.startsWith("image/")).forEach(f => addShot(f)));
-$("#file").onchange = e => { [...e.target.files].forEach(f => addShot(f)); e.target.value = ""; };
+drop.addEventListener("drop", e => [...e.dataTransfer.files].filter(isMedia).forEach(addFile));
+$("#file").onchange = e => { [...e.target.files].filter(isMedia).forEach(addFile); e.target.value = ""; };
 document.addEventListener("click", e => { if (e.target.closest(".pick")) $("#file").click(); });
 
 const fmtTime = (ms, month) => new Date(ms).toLocaleString(LOCALE, {day: "numeric", month, hour: "2-digit", minute: "2-digit"});
@@ -385,7 +388,7 @@ async function addShot(file, shot) {
     shot.cat = data.tab === "clothing" ? "clothing" : "items";
     shot.cells = data.cells.map(c => ({...c, chosen: c.sure ? c.name : undefined}));
     shot.st = shotSt(shot);
-    if (shot.cells.length) { replaced = replaceOld(shot); await shrinkShot(shot); }
+    if (shot.cells.length) { replaced = replaceOld([shot]); await shrinkShot(shot); }
   } catch (err) { shot.st = {err: err.net ? "net" : err.message, retry: !!(err.net || err.server)}; }
   shot.scanning = false;
   renderShots(); renderUnsure(); recalc();
@@ -396,12 +399,69 @@ async function addShot(file, shot) {
     toast(t("shot_added", {x: shotStatus(shot)}), acts);
   }
 }
+// запись экрана: сервер отдаёт строки JSON — прогресс, затем по «снимку» на каждую вкладку, где каждая ячейка учтена один раз
+async function addVideo(file, shot) {
+  if (!shot) {
+    shot = {id: nextId++, url: URL.createObjectURL(file), blob: file, video: true, time: Date.now(), cells: []};
+    state.shots.push(shot);
+  }
+  Object.assign(shot, {scanning: true, st: null, p: 0, abort: new AbortController()});
+  renderShots();
+  let res = null;
+  try {
+    res = await readVideo(shot);
+    if (res.error) throw new Error(res.error);
+  } catch (err) { shot.st = {err: err.net ? "net" : err.message, retry: true}; }
+  shot.scanning = false;
+  if (!state.shots.includes(shot)) return;
+  if (!shot.st && !res.shots.length) shot.st = {n: 0};
+  if (shot.st) { renderShots(); return; }
+  const fresh = await Promise.all(res.shots.map(async d => {
+    const blob = await (await fetch("data:image/jpeg;base64," + d.image)).blob();
+    const s = {id: nextId++, url: URL.createObjectURL(blob), blob, time: shot.time, tab: d.tab, cat: d.tab === "clothing" ? "clothing" : "items",
+      cells: d.cells.map(c => ({...c, chosen: c.sure ? c.name : undefined}))};
+    s.st = shotSt(s);
+    return s;
+  }));
+  state.shots.splice(state.shots.indexOf(shot), 1, ...fresh);
+  URL.revokeObjectURL(shot.url);
+  // в записи вкладка снята целиком: прежние скриншоты этой вкладки заменяем независимо от их возраста
+  const replaced = replaceOld(fresh, 0);
+  renderShots(); renderUnsure(); recalc();
+  if (replaced) return;
+  const acts = [];
+  if (state.tab !== "cook" && fresh.some(s => s.st.unsure)) acts.push({label: t("check_btn"), tab: "cook", fn: () => { switchTab("cook"); $("#unsureBox").scrollIntoView({block: "center"}); }});
+  if (state.tab !== "clothes" && fresh.some(s => s.cat === "clothing")) acts.push({label: t("open_clothes"), tab: "clothes", fn: () => switchTab("clothes")});
+  toast(t("shot_added", {x: list([...new Set(fresh.map(tabName))])})
+    + (res.skipped.length ? " " + t("video_skipped", {x: list(res.skipped.map(k => t("stab." + k)))}) : ""), acts, 10000);
+}
+async function readVideo(shot) {
+  let r;
+  try { r = await fetch(`/scan_video?lang=${LANG}`, {method: "POST", body: shot.blob, signal: shot.abort.signal}); } catch {
+    if (!shot.abort.signal.aborted) setOffline(true);
+    throw Object.assign(new Error(t("err_net")), {net: true});
+  }
+  setOffline(false);
+  const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buf = "", last = null;
+  for (;;) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    const lines = (buf + value).split("\n"); buf = lines.pop();
+    for (const l of lines) last = JSON.parse(l);
+    if (last && last.p !== undefined) {
+      shot.p = last.p;
+      const st = $(`#shots [data-shot="${shot.id}"] .st`); if (st) st.textContent = shotStatus(shot);
+    }
+  }
+  if (!last || last.p !== undefined) throw new Error(t("err_net"));
+  return last;
+}
 // новый скриншот вкладки заменяет скриншоты той же вкладки старше 30 минут (прокрученные страницы одного снимка остаются)
-function replaceOld(shot) {
-  if (!shot.tab) return false;
-  const now = Date.now();
-  const old = state.shots.filter(s => s !== shot && !s.scanning && (s.tab ? s.tab === shot.tab : (s.cat || "items") === shot.cat)
-    && now - (s.time || 0) > SNAPSHOT_GAP);
+function replaceOld(fresh, gap = SNAPSHOT_GAP) {
+  const now = Date.now(), same = (s, f) => f.tab && (s.tab ? s.tab === f.tab : (s.cat || "items") === f.cat);
+  const old = state.shots.filter(s => !fresh.includes(s) && !s.scanning && s.cells.length && fresh.some(f => same(s, f))
+    && now - (s.time || 0) >= gap);
   if (!old.length) return false;
   const names = new Set(old.flatMap(s => s.cells.map(c => c.chosen).filter(Boolean)));
   const saved = {};
@@ -417,7 +477,7 @@ function replaceOld(shot) {
   });
   state.shots = state.shots.filter(s => !old.includes(s));
   const when = fmtTime(Math.min(...old.map(s => s.time || now)), "short");
-  toast(t("shot_replaced", {x: tabName(shot), when}), [{label: t("shot_keep_old"), fn: () => {
+  toast(t("shot_replaced", {x: list([...new Set(fresh.filter(f => old.some(s => same(s, f))).map(tabName))]), when}), [{label: t("shot_keep_old"), fn: () => {
     state.shots = [...old, ...state.shots].sort((a, b) => (a.time || 0) - (b.time || 0));
     for (const k of Object.keys(saved)) Object.assign(state[k], saved[k]);
     picks.forEach((v, e) => { e.picks = v.picks; if (v.base) e.base = true; else delete e.base; });
@@ -426,6 +486,7 @@ function replaceOld(shot) {
   return true;
 }
 function shotStatus(s) {
+  if (s.scanning && s.video) return t("st.video", {p: Math.round(s.p * 100)});
   if (s.scanning) {
     const q = state.shots.filter(x => x.scanning);
     return q.length > 1 ? t("st.scanning_n", {i: q.indexOf(s) + 1, n: q.length}) : t("st.scanning");
@@ -449,7 +510,8 @@ function renderShots() {
   drop.classList.toggle("big", !has);
   $("#shots").innerHTML = state.shots.map(s => {
     const st = shotStatus(s), bad = !s.scanning && (!s.st || s.st.err || !s.st.n);
-    return `<div class="shot${bad ? " bad" : ""}${s.scanning ? " busy" : ""}"><img src="${s.url}" alt="${esc(t("shot_alt", {x: tabName(s) || t("stab.unknown")}))}">
+    return `<div class="shot${bad ? " bad" : ""}${s.scanning ? " busy" : ""}" data-shot="${s.id}">${s.video ? `<video src="${s.url}" muted preload="metadata"></video>`
+      : `<img src="${s.url}" alt="${esc(t("shot_alt", {x: tabName(s) || t("stab.unknown")}))}">`}
       <div class="st" title="${esc(st + (s.time ? " · " + fmtTime(s.time, "short") : ""))}">${esc(st)}</div>
       ${s.st && s.st.retry ? `<button class="retry" data-retry="${s.id}">${esc(t("retry"))}</button>` : ""}
       <button class="x" data-rm="${s.id}" title="${esc(t("remove"))}" aria-label="${esc(t("remove_shot"))}">×</button></div>`;
@@ -464,8 +526,9 @@ function renderShots() {
 }
 $("#shots").onclick = e => {
   const r = e.target.closest("[data-retry]");
-  if (r) { const s = state.shots.find(x => x.id === +r.dataset.retry); if (s) addShot(null, s); return; }
+  if (r) { const s = state.shots.find(x => x.id === +r.dataset.retry); if (s) { if (s.video) addVideo(s.blob, s); else addShot(null, s); } return; }
   const id = +(e.target.closest("[data-rm]") || {dataset: {}}).dataset.rm; if (!id) return;
+  state.shots.find(s => s.id === id)?.abort?.abort();
   state.shots = state.shots.filter(s => s.id !== id);
   renderShots(); renderUnsure(); recalc();
 };

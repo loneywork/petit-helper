@@ -65,6 +65,8 @@ petit-helper runs at <http://127.0.0.1:8765/>. To stop it, close the console win
    - Windows: **Win+Shift+S** and select the screen, or **Print Screen**;
    - Linux (KDE): Print Screen, then **Ctrl+C** in the Spectacle window.
 3. Switch to the petit-helper page and press **Ctrl+V**. You can paste several tabs and scrolled pages; items repeated across screenshots are counted only once. You can also drag and drop image files onto the page.
+
+   **Or use a screen recording instead of screenshots:** start recording, open the inventory tabs one by one, scroll each from top to bottom, and drop the video file (MP4, MKV, WebM…) onto the page. Every slot is counted exactly once, even when several identical stacks are on different pages. A recording replaces earlier screenshots of the tabs it shows. The Furniture and Other tabs are skipped.
 4. If a **"Check what this is"** box appears, pick the right item. petit-helper remembers your answer and will recognise that item on its own next time.
 
    ![Check what this is](docs/en/check.png)
@@ -78,7 +80,7 @@ If you paste a screenshot of the same inventory tab more than half an hour after
 ## Privacy
 
 - petit-helper is a small local web server that listens only on `127.0.0.1` (your own computer). The page loads no external scripts, fonts or analytics.
-- Screenshots are processed on your computer and never uploaded anywhere.
+- Screenshots and recordings are processed on your computer and never uploaded anywhere. A recording is only kept in a temporary file while it is being processed.
 - It doesn't read game memory or files and doesn't send any input to the game. It only sees what you paste.
 - **Update check (optional):** when the page opens, petit-helper asks GitHub once for the latest version number (`VERSION` file) and shows a notice if a newer one is out. Nothing else is sent. You can turn it off in ⚙ Settings.
 - Pasted screenshots and your marks are stored in your browser's storage on this computer. Answers to "Check what this is" are saved as small icon files in `data/custom_icons/`.

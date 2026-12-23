@@ -67,11 +67,11 @@
   <section id="inSec">
     <div id="drop" class="big">
       <div class="drop-big"><span data-i18n-html="drop1"></span><br><span data-i18n="drop2"></span>
-        <button type="button" class="pick linkbtn" data-i18n="drop_pick"></button>.</div>
+        <button type="button" class="pick linkbtn" data-i18n="drop_pick"></button>.<br><span data-i18n="drop_video"></span></div>
       <div class="drop-line"><span data-i18n-html="drop_line"></span>
         <button type="button" class="pick" data-i18n="pick_files"></button><button id="reset" class="linkbtn" data-i18n="reset"></button></div>
     </div>
-    <input id="file" type="file" accept="image/*" multiple hidden>
+    <input id="file" type="file" accept="image/*,video/*,.mkv" multiple hidden>
     <div id="shots" aria-live="polite"></div>
     <p id="shotInfo" class="shotinfo hidden"></p>
   </section>
@@ -306,7 +306,7 @@
     <p class="empty" style="margin:-4px 0 12px" data-i18n="fl.intro"></p>
     <div id="flDrop" class="fldrop"><span class="kbdhint" data-i18n-html="fl.drop"></span><span class="touchhint" data-i18n="fl.drop_touch"></span>
       <button type="button" class="sm" id="flPick" data-i18n="pick_files"></button></div>
-    <input id="flFile" type="file" accept="image/*" hidden>
+    <input id="flFile" type="file" accept="image/*,video/*,.mkv" hidden>
     <div id="flShot" aria-live="polite"></div>
   </section>
   <section id="flMain">

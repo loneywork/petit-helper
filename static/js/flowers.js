@@ -162,6 +162,7 @@ function saveFlShot() {
 }
 async function flowerFiles(files) {
   const f = files[0]; if (!f) return;
+  if (isVideo(f)) { addVideo(f); return; }  // запись рюкзака идёт в общий инвентарь, цветы берутся оттуда
   if (state.tab !== "flowers") switchTab("flowers");
   flState.shot = {busy: true}; renderFlShot();
   try {
@@ -189,4 +190,4 @@ $("#flFile").onchange = e => { flowerFiles([...e.target.files]); e.target.value 
 const flDrop = $("#flDrop");
 ["dragenter", "dragover"].forEach(x => flDrop.addEventListener(x, e => { e.preventDefault(); flDrop.classList.add("over"); }));
 ["dragleave", "drop"].forEach(x => flDrop.addEventListener(x, e => { e.preventDefault(); flDrop.classList.remove("over"); }));
-flDrop.addEventListener("drop", e => flowerFiles([...e.dataTransfer.files].filter(f => f.type.startsWith("image/"))));
+flDrop.addEventListener("drop", e => flowerFiles([...e.dataTransfer.files].filter(isMedia)));

@@ -387,9 +387,14 @@ def _digits(im, x, y, r, k):
     return picked
 
 
-def read_count(im, x, y, r):
+def count_score(im, x, y, r, k):
+    """Насколько хорошо цифры ложатся на шаблоны при масштабе k (0 — цифр нет)."""
+    return sum(h[0] for h in _digits(im, x, y, r, k))
+
+
+def read_count(im, x, y, r, scales=COUNT_SCALES):
     """Число в правом нижнем углу кружка; нет числа — 1."""
-    picked = max((_digits(im, x, y, r, k) for k in COUNT_SCALES), key=lambda p: sum(h[0] for h in p))
+    picked = max((_digits(im, x, y, r, k) for k in scales), key=lambda p: sum(h[0] for h in p))
     if not picked:
         return 1
     picked.sort(key=lambda h: h[1])

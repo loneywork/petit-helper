@@ -8,6 +8,7 @@ import threading
 import time
 import traceback
 import re
+import tempfile
 import urllib.parse
 import urllib.request
 import webbrowser
@@ -25,6 +26,7 @@ import gifts
 import planner
 import i18n
 import petit_cook as pc
+import video
 from recognize import SEEDLING, IconDB, detect_tab, find_square_cells
 
 HOST, PORT = "127.0.0.1", 8765
@@ -135,6 +137,16 @@ def unpng64(s):
     return cv2.imdecode(np.frombuffer(base64.b64decode(s), np.uint8), cv2.IMREAD_COLOR).astype(np.float32)
 
 
+def cell_json(c, im, lang):
+    """Ячейка для интерфейса. Образец и миниатюра нужны только ячейкам «под вопросом» (ответ, /teach, /rematch)."""
+    c = {**c, "candidates": [item_info(n, lang) for n in c["candidates"]]}
+    if c["sure"]:
+        c.pop("patch")
+    else:
+        c.update(thumb=thumb(im, *c["box"]), patch=png64(c["patch"]))
+    return c
+
+
 def scan(body, lang="en"):
     im = cv2.imdecode(np.frombuffer(body, np.uint8), cv2.IMREAD_COLOR)
     if im is None:
@@ -145,16 +157,26 @@ def scan(body, lang="en"):
         return {"tab": None, "cells": [], "squares": sq}
     with DB_LOCK:
         cells = pc.scan_image(im, cloth_db(), clothing=True) if tab == "clothing" else pc.scan_image(im, DB)
-    # образец и миниатюра нужны только ячейкам «под вопросом» (ответ, /teach, /rematch) — уверенным не отдаём
-    out = []
-    for c in cells:
-        c = {**c, "candidates": [item_info(n, lang) for n in c["candidates"]]}
-        if c["sure"]:
-            c.pop("patch")
-        else:
-            c.update(thumb=thumb(im, *c["box"]), patch=png64(c["patch"]))
-        out.append(c)
-    return {"tab": tab, "cells": out}
+    return {"tab": tab, "cells": [cell_json(c, im, lang) for c in cells]}
+
+
+def scan_video(path, lang):
+    """Запись экрана: события {"p": доля готовности}, последним — {"shots": [...], "skipped": [вкладки]} или {"error": ...}."""
+    try:
+        for x in video.read_pages(path):
+            if isinstance(x, float):
+                yield {"p": 0.7 * x}
+    except ValueError:
+        yield {"error": i18n.t(lang, "bad_video")}
+        return
+    shots, scale = [], video.digit_scale(x.pages) if x.pages else 1.0
+    for i, page in enumerate(x.pages):
+        yield {"p": 0.7 + 0.3 * i / len(x.pages)}
+        with DB_LOCK:
+            cells = video.recognize_page(page, cloth_db() if page.tab == "clothing" else DB, scale)
+        shots.append({"tab": page.tab, "cells": [cell_json(c, c.pop("crop"), lang) for c in cells],
+                      "image": base64.b64encode(cv2.imencode(".jpg", page.thumb)[1].tobytes()).decode()})
+    yield {"shots": shots, "skipped": x.skipped}
 
 
 def scan_flowers(body, lang):
@@ -633,6 +655,32 @@ class H(BaseHTTPRequestHandler):
     def json(self, obj, code=200):
         self.send(code, json.dumps(obj, ensure_ascii=False).encode(), "application/json; charset=utf-8")
 
+    def video(self, lang):
+        """Запись экрана может быть большой: пишем её на диск, а ответ отдаём строками JSON по мере разбора."""
+        with tempfile.TemporaryDirectory(prefix="petit-helper-", ignore_cleanup_errors=True) as d:
+            path, left = Path(d) / "video", int(self.headers.get("Content-Length", 0))
+            with path.open("wb") as f:
+                while left > 0 and (chunk := self.rfile.read(min(left, 1 << 20))):
+                    f.write(chunk)
+                    left -= len(chunk)
+            self.close_connection = True
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            events = scan_video(path, lang)
+            try:
+                for e in events:
+                    self.wfile.write(json.dumps(e, ensure_ascii=False).encode() + b"\n")
+            except (BrokenPipeError, ConnectionResetError):
+                pass  # страница закрыта или запись убрали — дальше не разбираем
+            except Exception as e:  # noqa: BLE001 — заголовки уже ушли, ошибку отдаём строкой
+                traceback.print_exc()
+                self.wfile.write(json.dumps({"error": f"{type(e).__name__}: {e}"}).encode() + b"\n")
+            finally:
+                events.close()
+
     def file(self, path, cache=None):
         if path.is_file():
             self.send(200, path.read_bytes(), "image/png", cache)
@@ -719,8 +767,11 @@ class H(BaseHTTPRequestHandler):
     def post(self):
         global last_request
         last_request = time.time()
-        body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
         u = urllib.parse.urlparse(self.path)
+        if u.path == "/scan_video":
+            self.video(i18n.lang_of((urllib.parse.parse_qs(u.query).get("lang") or [""])[0]))
+            return
+        body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
         if u.path == "/scan":
             self.json(scan(body, i18n.lang_of((urllib.parse.parse_qs(u.query).get("lang") or [""])[0])))
         elif u.path == "/scan_flowers":
