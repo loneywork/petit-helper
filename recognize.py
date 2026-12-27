@@ -28,16 +28,60 @@ def imwrite(path, img):
     return ok
 
 
-def find_cells(im):
+# Запись HDR-экрана в SDR осветляет картинку: у цвета растёт самый яркий канал, остальные — в той же пропорции.
+# Кривая (яркий канал в записи → на обычном снимке) снята попиксельно по одинаковым местам интерфейса в двух записях.
+TONE_FROM = (0, 108, 181, 239, 244, 246, 251, 254, 255)
+TONE_TO = (0, 51, 89, 163, 187, 203, 212, 224, 230)
+TAB_BGR = (49.0, 70.0, 89.0)     # фон выбранной вкладки на обычном снимке
+PANEL_BGR = (200, 222, 228)      # фон панели рюкзака
+PANEL_X = 0.66                   # левый край списка ячеек в долях ширины кадра
+
+
+def _brightest(im):
+    b, g, r = cv2.split(im)
+    return cv2.max(cv2.max(b, g), r)
+
+
+def restore(im):
+    """(снимок, True), если он осветлён и цвета панели рюкзака возвращены к обычным; иначе (im, False).
+    Осветление узнаём по выбранной вкладке: её коричневый фон светлее обычного, но того же оттенка."""
+    buttons = _rail_buttons(im)
+    if any(b["dark"] for b in buttons):
+        return im, False
+    want = np.array(TAB_BGR) / TAB_BGR[2]
+    for b in buttons:
+        c = ring_color(im, b["x"], b["y"], b["r"])
+        if not 110 <= c[2] <= 235 or np.abs(c / c[2] - want).max() > 0.06:
+            continue
+        v = np.arange(256)
+        curve = np.interp(v, TONE_FROM, TONE_TO)
+        gain = curve / np.maximum(v, 1) * TAB_BGR[2] / np.interp(c[2], TONE_FROM, TONE_TO)
+        gain[0] = gain[1]
+        x0 = int(im.shape[1] * PANEL_X)
+        part = im[:, x0:]
+        k = cv2.LUT(_brightest(part), gain.astype(np.float32))
+        out = im.copy()
+        out[:, x0:] = cv2.multiply(part, cv2.merge([k, k, k]), dtype=cv2.CV_8U)
+        return out, True
+    return im, False
+
+
+def find_cells(im, restored=False):
+    """Кружки рюкзака [(x, y, r)]. restored — цвета возвращены restore(): серые кружки там почти сливаются с панелью
+    по яркости, поэтому ищем их по отличию от цвета панели."""
     h, w = im.shape[:2]
     k = min(1.0, 1125 / h)  # Хаф на большом разрешении медленный и не точнее: считаем на ≤1125 строк
-    x0, x1 = int(w * 0.66), int(w * 0.94)
+    x0, x1 = int(w * PANEL_X), int(w * 0.94)
     part = im[:, x0:x1]
     if k < 1:
         part = cv2.resize(part, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
     hs = h * k
-    g = cv2.medianBlur(cv2.cvtColor(part, cv2.COLOR_BGR2GRAY), 5)
-    c = cv2.HoughCircles(g, cv2.HOUGH_GRADIENT, dp=1, minDist=hs * 0.08, param1=80, param2=30,
+    if restored:
+        diff = _brightest(cv2.absdiff(part, np.full_like(part, PANEL_BGR)))
+        g = cv2.medianBlur(cv2.convertScaleAbs(diff, alpha=255 / 30), 9)
+    else:
+        g = cv2.medianBlur(cv2.cvtColor(part, cv2.COLOR_BGR2GRAY), 5)
+    c = cv2.HoughCircles(g, cv2.HOUGH_GRADIENT, dp=1, minDist=hs * 0.08, param1=80, param2=20 if restored else 30,
                          minRadius=int(hs * 0.03), maxRadius=int(hs * 0.05))
     if c is None:
         return []
@@ -46,6 +90,8 @@ def find_cells(im):
         x, y, r = int(round(x)) + x0, int(round(y)), int(round(r))
         if y - r < 0 or y + r >= h:
             continue
+        if restored and np.abs(ring_color(im, x, y, r) - PANEL_BGR).max() < 12:
+            continue  # пустая ячейка: контур на фоне панели
         cells.append((x, y, r))
     if not cells:
         return []
@@ -398,7 +444,16 @@ def read_count(im, x, y, r, scales=COUNT_SCALES):
     if not picked:
         return 1
     picked.sort(key=lambda h: h[1])
-    return int("".join(h[4] for h in picked))
+    # число прижато вправо, его цифры стоят вплотную на одной строке; «цифры» в стороне — контур самой иконки
+    score, px, py = picked[-1][:3]
+    if score < 0.7 and (px < 12 or py < 5):
+        return 1
+    run = picked[-1:]
+    for h in picked[-2::-1]:
+        if run[0][1] - h[1] > 13 or abs(run[0][2] - h[2]) > 3:
+            break
+        run.insert(0, h)
+    return int("".join(h[4] for h in run))
 
 
 if __name__ == "__main__":

@@ -27,7 +27,7 @@ import planner
 import i18n
 import petit_cook as pc
 import video
-from recognize import SEEDLING, IconDB, detect_tab, find_square_cells
+from recognize import SEEDLING, IconDB, detect_tab, find_square_cells, restore
 
 HOST, PORT = "127.0.0.1", 8765
 ROOT = Path(__file__).parent
@@ -151,12 +151,13 @@ def scan(body, lang="en"):
     im = cv2.imdecode(np.frombuffer(body, np.uint8), cv2.IMREAD_COLOR)
     if im is None:
         return {"error": i18n.t(lang, "bad_image")}
+    im, restored = restore(im)
     tab = detect_tab(im)
     if tab is None and (sq := find_square_cells(im)[0]):
         # «Объекты» или панель посадки: квадратные ячейки — их разбирает вкладка «Цветы»
         return {"tab": None, "cells": [], "squares": sq}
     with DB_LOCK:
-        cells = pc.scan_image(im, cloth_db(), clothing=True) if tab == "clothing" else pc.scan_image(im, DB)
+        cells = pc.scan_image(im, cloth_db(), True, restored) if tab == "clothing" else pc.scan_image(im, DB, restored=restored)
     return {"tab": tab, "cells": [cell_json(c, im, lang) for c in cells]}
 
 

@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 
 import petit_cook as pc
-from recognize import cell_patch, count_score, detect_tab, find_cells, masks, read_count, ring_color
+from recognize import cell_patch, count_score, detect_tab, find_cells, masks, read_count, restore, ring_color
 
 SAMPLE_FPS = 30
 COLS = 4
@@ -61,10 +61,10 @@ class Stitcher:
     def __init__(self):
         self.pages, self.skipped, self.left = [], [], {}
 
-    def grid(self, im, steady):
+    def grid(self, im, steady, restored):
         """Полностью видимые ячейки кадра: {ряд: {столбец: снимок}}."""
         h = im.shape[0]
-        cells = [c for c in find_cells(im) if c[1] - c[2] >= VIEW[0] * h and c[1] + c[2] <= VIEW[1] * h]
+        cells = [c for c in find_cells(im, restored) if c[1] - c[2] >= VIEW[0] * h and c[1] + c[2] <= VIEW[1] * h]
         if not cells:
             return {}
         r = cells[0][2]
@@ -96,7 +96,8 @@ class Stitcher:
                     "crop": crop, "r": r, "look": look, "rank": (min(steady, STEADY), -abs(cy / h - 0.5))}
         return rows
 
-    def add(self, im, steady):
+    def add(self, frame, steady):
+        im, restored = restore(frame)
         tab = detect_tab(im)
         if tab is None:
             return
@@ -104,7 +105,7 @@ class Stitcher:
             if tab not in self.skipped:
                 self.skipped.append(tab)
             return
-        rows = self.grid(im, steady)
+        rows = self.grid(im, steady, restored)
         if not rows:
             return
         fits = [(*p.fit(rows), p) for p in self.pages if p.tab == tab]
@@ -112,7 +113,7 @@ class Stitcher:
         if diff > SAME_ROWS:
             if steady < STEADY:
                 return
-            page, off = Page(tab, im), 0
+            page, off = Page(tab, frame), 0
             self.pages.append(page)
         page.add(rows, off)
 
@@ -129,17 +130,18 @@ def digit_scale(pages):
 
 
 def _recognize(db, views, clothing, scale):
-    # первым — самый типичный снимок: на остальных ячейку могли закрыть курсор или уведомление
-    typical = np.median([v["look"] for v in views], axis=0)
-    views = sorted(views, key=lambda v: np.abs(v["look"] - typical).mean())
+    # снимок, ближе всего совпавший с иконкой: на остальных ячейку могли смазать прокрутка и сжатие, закрыть курсор.
+    # Первые три — самые чёткие; остальные смотрим, только если по ним предмет не узнан
     best = None
-    for v in views:
-        patch, bg = cell_patch(*_at(v)), ring_color(*_at(v))
-        res = {**pc.classify(db, patch, bg), "patch": patch, "bg": [float(x) for x in bg], "crop": v["crop"], "box": _at(v)[1:]}
-        best = best or res
-        if res["sure"]:
-            best = res
+    for part in (views[:3], views[3:]):
+        for v in part:
+            patch, bg = cell_patch(*_at(v)), ring_color(*_at(v))
+            res = {**pc.classify(db, patch, bg), "patch": patch, "bg": [float(x) for x in bg], "crop": v["crop"], "box": _at(v)[1:]}
+            if best is None or (res["sure"], -res["dist"]) > (best["sure"], -best["dist"]):
+                best = res
+        if best["sure"]:
             break
+    best.pop("dist")
     count = 1 if clothing else Counter(read_count(*_at(v), (scale,)) for v in views).most_common(1)[0][0]
     return {**best, "count": count, "clothing": clothing}
 

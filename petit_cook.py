@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 import i18n
-from recognize import (DATA, IconDB, cell_patch, detect_tab, find_cells, find_square_cells, imread, read_count, read_square_count,
+from recognize import (DATA, IconDB, cell_patch, detect_tab, find_cells, find_square_cells, imread, read_count, read_square_count, restore,
                        ring_color, square_patch)
 
 GAME = DATA / "game"
@@ -71,14 +71,15 @@ def classify(db, patch, bg):
     # для готовки неважно, какой из одинаковых по тегам предметов; цветочные растения различаем по имени (цвет)
     key = (lambda n: n) if best in db._flower else cook_key
     sure = bool(d1 <= MAX_DIST) and (len(close) == 1 or len({key(n) for n in close}) == 1)
-    return {"name": best, "sure": sure, "candidates": [n for _, n in names]}
+    return {"name": best, "sure": sure, "candidates": [n for _, n in names], "dist": float(d1)}
 
 
-def scan_image(im, db, clothing=False):
+def scan_image(im, db, clothing=False, restored=False):
     """Ячейки одного скриншота: название, количество, уверенность, кандидаты, рамка и сам образец.
-    clothing=True — вкладка «Одежда»: db — база одежды, счётчиков на ячейках нет (каждая ячейка — одна вещь)."""
+    clothing=True — вкладка «Одежда»: db — база одежды, счётчиков на ячейках нет (каждая ячейка — одна вещь).
+    restored — второе значение recognize.restore(im)."""
     out = []
-    for x, y, r in find_cells(im):
+    for x, y, r in find_cells(im, restored):
         patch, bg = cell_patch(im, x, y, r), ring_color(im, x, y, r)
         out.append({**classify(db, patch, bg), "count": 1 if clothing else int(read_count(im, x, y, r)),
                     "box": (int(x), int(y), int(r)), "patch": patch, "bg": [float(v) for v in bg], "clothing": clothing})
@@ -118,7 +119,8 @@ def recognize(paths, db):
         im = imread(p)
         if im is None:
             sys.exit(f"не открыть {p}")
-        cells = scan_image(im, db) if detect_tab(im) != "clothing" else []
+        im, restored = restore(im)
+        cells = scan_image(im, db, restored=restored) if detect_tab(im) != "clothing" else []
         if not cells:
             print(f"{p}: не нашёл ячеек инвентаря", file=sys.stderr)
         shots.append([(c["name"], c["count"]) for c in cells if c["sure"]])
