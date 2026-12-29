@@ -2,7 +2,7 @@
  "source": {
   "repo": "vendor/CozyGameData",
   "build": 6985807,
-  "dataRevision": 1839616,
+  "dataRevision": 1911420,
   "tables": [
    "BFertilizerNPKCfg",
    "BFertilizerNumScoreCfg",
@@ -5453,19 +5453,6 @@
    "type": 8
   },
   {
-   "id": 30115,
-   "name": "Frostpine Wood",
-   "name_ru": "Древесина морозной сосны",
-   "tag": "木材",
-   "category": "wood",
-   "rank": 0,
-   "n": 0.5,
-   "p": 0,
-   "k": 0,
-   "score": 1.0,
-   "type": 8
-  },
-  {
    "id": 30023,
    "name": "Fruit Tree Branch",
    "name_ru": "Ветка плодового дерева",
@@ -5573,6 +5560,19 @@
    "id": 30111,
    "name": "Flamewood",
    "name_ru": "Огнедерево",
+   "tag": "木材",
+   "category": "wood",
+   "rank": 1,
+   "n": 1.0,
+   "p": 0,
+   "k": 0,
+   "score": 2.0,
+   "type": 8
+  },
+  {
+   "id": 30115,
+   "name": "Frostpine Wood",
+   "name_ru": "Древесина морозной сосны",
    "tag": "木材",
    "category": "wood",
    "rank": 1,

@@ -1,6 +1,6 @@
 {
  "meta": {
-  "source": "vendor/CozyGameData live_1.0 live_1.0 d1839616",
+  "source": "vendor/CozyGameData live_1.0 live_1.0 d1911420",
   "tag_ids": {
    "20": {
     "label_en": "Aquatic Creature",
@@ -24413,9 +24413,9 @@
    ],
    "name_ru": "Древесина морозной сосны",
    "type": 8,
-   "rank": null,
+   "rank": 1,
    "favor_group": "DIY material",
-   "base_bond": null,
+   "base_bond": 1,
    "in_game_tags": []
   },
   "Frostwaltz Wand": {

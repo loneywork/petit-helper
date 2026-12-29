@@ -426,7 +426,11 @@ def main():
             e["trade_in"] = {"ok": bool(cl.get("can_trade_in")), "tokens": cl.get("trade_in_tokens"),
                              "r": cl.get("trade_in_reason")}
         else:
-            mask = forbid.get(it.get("forbiddenactionsid"), 0)
+            fid = it.get("forbiddenactionsid")
+            # бит 10 — запрет дарить (вывод по категориям). Хотфикс d1911420 (28.12.2026) поставил его разом всей мебели
+            # (набор 12) и существам (21), не тронув BItemFavorCfg и реакции соседей, вместе с лимитами подарков между
+            # игроками: для этих наборов считаем, что соседям дарить по-прежнему можно
+            mask = 0 if fid in (12, 21) else forbid.get(fid, 0)
             info = gifts["item_info"].get(e["en"]) or {}
             if mask >> 10 & 1 or e["kind"] in ("learn", "other") and not info.get("favor_group"):
                 e["gift"] = {"ok": False}
