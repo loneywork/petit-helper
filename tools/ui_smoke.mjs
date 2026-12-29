@@ -199,6 +199,24 @@ if (await page.locator('#giftPlan [data-gift]').count()) {
 await go('search');
 console.log('all recipes', await page.locator('#searchList .dish').count(), '|', await page.locator('#searchNote').textContent());
 await checkCyr('search'); await checkLayout('search');
+// книга: неотмеченные рецепты сразу «нет в книге», отметка и её снятие переводят туда и обратно
+const book = await page.evaluate(() => {
+  const keep = new Set(state.learned), out = {};
+  const real = lastResult.all.filter(d => !d.freestyle && d.released !== false), d = real[0];
+  const count = f => lastResult.all.filter(x => bookOk(f, x) && x.released !== false).length;
+  const btn = v => [...document.querySelectorAll('#searchList [data-book]')].find(b => b.dataset.book === d.name).querySelector(`[data-v=${v}]`);
+  state.learned = new Set(); render();
+  out.total = real.length; out.free = lastResult.all.filter(x => x.freestyle).map(x => x.name); out.none = count('missing'); out.off = btn('missing').getAttribute('aria-pressed');
+  btn('have').click(); out.one = [count('mine'), count('missing')]; out.note = $('#learnedNote').textContent;
+  btn('missing').click(); out.back = [count('mine'), count('missing')];
+  btn('have').click(); btn('have').click(); out.toggle = [count('mine'), count('missing')];
+  state.learned = keep; saveBook(); render();
+  return out;
+});
+console.log('book', JSON.stringify(book));
+check(book.none === book.total && book.off === 'true', `recipe book: unmarked recipes count as “not in book” (${book.none}/${book.total})`);
+check(book.one[0] === 1 && book.one[1] === book.total - 1 && book.back[0] === 0 && book.toggle[0] === 0 && book.toggle[1] === book.total,
+  `recipe book: mark and unmark (${book.one} → ${book.back} → ${book.toggle})`);
 // часть имени и формы слова тоже дают плашку ингредиента (поиск 2, N4, N13)
 const ingQ = [['Mango', 38], ['Silver Pacu', 28],
   ...({ru: [['манго', 38], ['паку', 28], ['клубнику', 36], ['манг', 38]], en: [['strawberries', 36], ['mangos', 38]],

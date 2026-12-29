@@ -82,7 +82,6 @@ const state = {
   gifted: ls("gifted", {}),   // сосед -> игровой день, когда подарено
   triFilter: "",
   learned: new Set(ls("learned", [])),
-  notInBook: new Set(ls("notInBook", [])),
   bookFilter: localStorage.getItem("bookFilter") ?? (localStorage.getItem("onlyLearned") === "1" ? "mine" : ""),
   sortBy: localStorage.getItem("sortBy") || "strength",
   tab: "cook", search: "", searchFilter: "", searchBook: "", searchSort: localStorage.getItem("searchSort") || "name",
@@ -773,8 +772,9 @@ function recalc() {
   }, 120);
 }
 const cookable = d => !d.freestyle && !d.hidden_slots;
-const inBook = d => state.learned.has(d.name), notInBook = d => state.notInBook.has(d.name);
-// «изучить»: рецепта нет в книге (или не отмечен), но его открывают сами — «Изучение блюда» / «По вдохновению»
+// книга: отмеченные рецепты — в книге, все остальные — нет (блюда без рецепта не считаем)
+const inBook = d => state.learned.has(d.name), notInBook = d => !inBook(d) && !d.freestyle;
+// «изучить»: рецепта нет в книге, но его открывают сами — «Изучение блюда» / «По вдохновению»
 const discoverable = d => d.discover && !inBook(d);
 const bookOk = (f, d) => ({"": true, mine: inBook(d), missing: notInBook(d), discover: discoverable(d)})[f] ?? true;
 const mine = d => bookOk(state.bookFilter, d);
@@ -782,16 +782,11 @@ Object.defineProperty(state, "onlyLearned", {get: () => state.bookFilter === "mi
 const canCook = d => cookable(d) && !d.blocked && d.picks;
 const almostCook = d => cookable(d) && !d.blocked && !d.picks && d.missing.length === 1;
 const kitchenOk = d => !state.kitchen || d.kitchen_key === state.kitchen;
-function setBook(name, value) {  // value: "have" | "missing" | null
-  state.learned.delete(name); state.notInBook.delete(name);
-  if (value === "have") state.learned.add(name);
-  if (value === "missing") state.notInBook.add(name);
+function setBook(name, have) {
+  state.learned[have ? "add" : "delete"](name);
   saveBook(); render();
 }
-const saveBook = () => {
-  localStorage.setItem("learned", JSON.stringify([...state.learned]));
-  localStorage.setItem("notInBook", JSON.stringify([...state.notInBook]));
-};
+const saveBook = () => localStorage.setItem("learned", JSON.stringify([...state.learned]));
 function setBookFilter(v) {
   state.bookFilter = v; localStorage.setItem("bookFilter", v);
   setOn($("#bookFilter"), b => b.dataset.b === v); render();
@@ -812,7 +807,7 @@ function setKitchen(k) {
   render();
 }
 document.addEventListener("click", e => { const b = e.target.closest(".kitchens button"); if (b) setKitchen(b.dataset.k); });
-const learnBox = d => `<div class="book" data-book="${esc(d.name)}">
+const learnBox = d => d.freestyle ? "" : `<div class="book" data-book="${esc(d.name)}">
   <button class="${inBook(d) ? "on" : ""}" aria-pressed="${inBook(d)}" data-v="have" title="${esc(t("in_book_title"))}">${esc(t("in_book"))}</button>
   <button class="${notInBook(d) ? "on miss" : ""}" aria-pressed="${notInBook(d)}" data-v="missing" title="${esc(t("not_in_book_title"))}">${esc(t("not_in_book"))}</button>
   ${discoverable(d) ? `<span class="hint" title="${esc(t("can_learn_title", {k: d.kitchen}))}">${esc(t("sf.discover"))}</span>` : ""}</div>`;
@@ -833,9 +828,10 @@ function giftFor(d) {
   return p.length ? `<div class="giftnote">${esc(t("in_gift_plan", {x: list(p.map(e => e.loc || e.neighbor))}))}</div>` : "";
 }
 // на карточках «Можно приготовить» книга — значком (отметить — в окне блюда или во «Всех рецептах»)
+// пока в книге ничего не отмечено, «✗» был бы на каждой карточке — не показываем
 const bookBadge = d => inBook(d) ? `<span class="bk" title="${esc(t("in_book_title"))}">📖</span>`
-  : notInBook(d) ? `<span class="bk miss" title="${esc(t("not_in_book_title"))}">✗📖</span>`
-  : discoverable(d) ? `<span class="bk" title="${esc(t("can_learn_title", {k: d.kitchen}))}">💡</span>` : "";
+  : (notInBook(d) && state.learned.size ? `<span class="bk miss" title="${esc(t("not_in_book_title"))}">✗📖</span>` : "")
+  + (discoverable(d) ? `<span class="bk" title="${esc(t("can_learn_title", {k: d.kitchen}))}">💡</span>` : "");
 function dishHead(d, badge) {
   const lvlWarn = !state.level && d.level > 1 ? `<span class="lvlneed">${esc(t("need_lvl", {n: d.level}))}</span>` : "";
   const meta = [d.kitchen, state.level || !d.level ? (d.level ? t("lvl", {n: d.level}) : "") : "", d.strength ? t("strength", {n: d.strength}) : "", d.quality_loc || ""]
@@ -867,8 +863,8 @@ function render() {
   $("#skipLink").classList.toggle("hidden", !has);
   $("#lvlWarn").classList.toggle("hidden", !!state.level || !has);
   $("#lvlWarn").innerHTML = `<span>${t("lvl_warn")}</span> <button class="sm" data-set-level>${esc(t("lvl_set"))}</button>`;
-  $("#learnedNote").textContent = (state.learned.size || state.notInBook.size)
-    ? t("learned_note", {a: state.learned.size, b: state.notInBook.size}) : t("learned_hint");
+  $("#learnedNote").textContent = state.learned.size
+    ? t("learned_note", {a: lastResult.all.filter(d => inBook(d) && !d.freestyle).length, b: lastResult.all.filter(d => notInBook(d) && d.released !== false).length}) : t("learned_hint");
   if (state.bookFilter === "discover" && +state.level && +state.level < 3) $("#learnedNote").textContent += t("discover_low");
   if (!has) {
     $("#can").innerHTML = `<div class="empty">${esc(t("paste_inv"))}</div>`;
@@ -984,17 +980,17 @@ function renderSearch() {
   const total = lastResult.all.filter(d => d.released !== false).length;
   $("#searchNote").innerHTML = esc(t("found_of", {n: found.length, total}))
     + (state.kitchen ? ` · ${esc(t("kitchen_l"))} ${esc(kitchenName(state.kitchen))} <button class="x" data-kclear aria-label="${esc(t("filter_off"))}">×</button>` : "");
-  $("#markAll").classList.toggle("hidden", !found.length || found.every(inBook));
+  $("#markAll").classList.toggle("hidden", found.every(d => d.freestyle || inBook(d)));
   $("#searchList").innerHTML = found.map(d => `<div class="dish q-${d.quality}" data-i="${d._i}">${dishHead(d)}
     <div class="status slots">${esc(d.slots.join(" + "))}</div>
     ${statusLine(d)}${learnBox(d)}</div>`).join("") || `<div class="empty">${esc(t("nothing_found"))}${
       state.searchFilter || state.searchBook || state.kitchen ? ` <button class="sm" data-sreset>${esc(t("reset_filters"))}</button>` : ""}</div>`;
 }
 $("#markAll").onclick = () => {
-  const prev = new Set(state.learned), prevNo = new Set(state.notInBook);
-  searchFound.forEach(d => { state.learned.add(d.name); state.notInBook.delete(d.name); });
+  const prev = new Set(state.learned), add = searchFound.filter(d => !d.freestyle);
+  add.forEach(d => state.learned.add(d.name));
   saveBook(); render();
-  toast(t("marked_all", {n: searchFound.length}), () => { state.learned = prev; state.notInBook = prevNo; saveBook(); render(); });
+  toast(t("marked_all", {n: add.length}), () => { state.learned = prev; saveBook(); render(); });
 };
 document.addEventListener("click", e => {
   if (e.target.closest("[data-ingoff]")) { state.ingOff = normQ(state.search); state.ingPin = null; renderSearch(); }
@@ -1066,8 +1062,7 @@ document.body.addEventListener("click", e => {
   const bk = e.target.closest("[data-book] button");
   if (bk) {
     const name = bk.closest("[data-book]").dataset.book, v = bk.dataset.v;
-    const cur = state.learned.has(name) ? "have" : state.notInBook.has(name) ? "missing" : null;
-    setBook(name, cur === v ? null : v);
+    setBook(name, v === "have" && !state.learned.has(name));  // повторное нажатие «✓ в книге» снимает отметку
     if ($("#dlg").open && bk.closest("dialog")) { const d = lastResult.all.find(x => x.name === name); if (d) openDish(d); }
     e.stopPropagation(); return;
   }
