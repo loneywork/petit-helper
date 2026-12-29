@@ -29,9 +29,17 @@ def imwrite(path, img):
 
 
 # Запись HDR-экрана в SDR осветляет картинку: у цвета растёт самый яркий канал, остальные — в той же пропорции.
-# Кривая (яркий канал в записи → на обычном снимке) снята попиксельно по одинаковым местам интерфейса в двух записях.
-TONE_FROM = (0, 108, 181, 239, 244, 246, 251, 254, 255)
-TONE_TO = (0, 51, 89, 163, 187, 203, 212, 224, 230)
+# Сила осветления бывает разной: программа записи запоминает яркость экрана один раз при запуске, а она потом меняется.
+# Кривые сняты по узнанным иконкам и фонам интерфейса; ключ — яркий канал фона выбранной вкладки, значения — во что
+# в такой записи превращаются уровни TONE_TO. Между снятыми кривыми берём промежуточную.
+TONE_TO = (0, 64, 89, 104, 128, 144, 163, 187, 203, 212, 228, 255)
+TONES = {
+    89: TONE_TO,
+    142: (0, 106, 142, 164, 192, 206, 216, 226, 231, 236, 240.5, 252),
+    181: (0, 140, 181, 195, 216, 227, 239, 244, 247, 251, 254.7, 256),
+    199: (0, 158, 199, 214, 229, 237, 244, 249, 251, 252.5, 254, 256),
+}
+TAB_LIGHT = 95                   # вкладка светлее этого (обычно 89) — снимок осветлён
 TAB_BGR = (49.0, 70.0, 89.0)     # фон выбранной вкладки на обычном снимке
 PANEL_BGR = (200, 222, 228)      # фон панели рюкзака
 PANEL_X = 0.66                   # левый край списка ячеек в долях ширины кадра
@@ -42,20 +50,26 @@ def _brightest(im):
     return cv2.max(cv2.max(b, g), r)
 
 
+def _tone(tab):
+    """Кривая «запись → обычный снимок» для 0…255 по яркому каналу фона выбранной вкладки."""
+    keys = sorted(TONES)
+    t = min(max(tab, keys[0]), keys[-1])
+    hi = next(k for k in keys if k >= t)
+    lo = max((k for k in keys if k <= t))
+    w = (t - lo) / (hi - lo) if hi > lo else 0.0
+    curve = np.interp(np.arange(256), (1 - w) * np.array(TONES[lo], float) + w * np.array(TONES[hi], float), TONE_TO)
+    return curve * TAB_BGR[2] / np.interp(tab, np.arange(256), curve)
+
+
 def restore(im):
     """(снимок, True), если он осветлён и цвета панели рюкзака возвращены к обычным; иначе (im, False).
     Осветление узнаём по выбранной вкладке: её коричневый фон светлее обычного, но того же оттенка."""
-    buttons = _rail_buttons(im)
-    if any(b["dark"] for b in buttons):
-        return im, False
     want = np.array(TAB_BGR) / TAB_BGR[2]
-    for b in buttons:
+    for b in _rail_buttons(im):
         c = ring_color(im, b["x"], b["y"], b["r"])
-        if not 110 <= c[2] <= 235 or np.abs(c / c[2] - want).max() > 0.06:
+        if not TAB_LIGHT <= c[2] <= 235 or np.abs(c / c[2] - want).max() > 0.06:
             continue
-        v = np.arange(256)
-        curve = np.interp(v, TONE_FROM, TONE_TO)
-        gain = curve / np.maximum(v, 1) * TAB_BGR[2] / np.interp(c[2], TONE_FROM, TONE_TO)
+        gain = _tone(c[2]) / np.maximum(np.arange(256), 1)
         gain[0] = gain[1]
         x0 = int(im.shape[1] * PANEL_X)
         part = im[:, x0:]
@@ -64,6 +78,21 @@ def restore(im):
         out[:, x0:] = cv2.multiply(part, cv2.merge([k, k, k]), dtype=cv2.CV_8U)
         return out, True
     return im, False
+
+
+def _faded(bg):
+    """Не предмет: пустая ячейка (контур на фоне панели) или предмет, приглушённый фильтром рюкзака, — его кружок
+    просвечивает, цвет лежит между панелью и фоном качества ближе к панели."""
+    d = bg - np.array(PANEL_BGR, float)
+    if np.abs(d).max() < 12 or d.min() > -5:
+        return True
+    fits = []
+    for q in QUALITY_BG.values():
+        e = np.array(q, float) - PANEL_BGR
+        a = float(d @ e / (e @ e))
+        fits.append((np.linalg.norm(d - a * e), a))
+    miss, a = min(fits)
+    return miss < 12 and a < 0.5
 
 
 def find_cells(im, restored=False):
@@ -90,8 +119,8 @@ def find_cells(im, restored=False):
         x, y, r = int(round(x)) + x0, int(round(y)), int(round(r))
         if y - r < 0 or y + r >= h:
             continue
-        if restored and np.abs(ring_color(im, x, y, r) - PANEL_BGR).max() < 12:
-            continue  # пустая ячейка: контур на фоне панели
+        if restored and _faded(ring_color(im, x, y, r)):
+            continue
         cells.append((x, y, r))
     if not cells:
         return []
