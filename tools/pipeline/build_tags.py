@@ -79,6 +79,14 @@ def closure(i):
     return s
 
 
+# TagToIdMappingCfg отстаёт от хотфиксов (30.12.2026: Deep-Sea Clawed Lobster остался креветкой, 7 цветов без «золотого»),
+# поэтому состав тегов считаем по BIdCfg, а сводную таблицу держим для сверки (lookup_vs_tree.json).
+MEMBERS = defaultdict(set)
+for _i in IDS:
+    for _t in closure(_i):
+        MEMBERS[_t].add(_i)
+
+
 def rank(i):
     return ITEMS.get(i, {}).get("rank")
 
@@ -104,14 +112,14 @@ def slot_expr(expr):
 
 
 def main():
-    # 1. per-tag membership straight from the client lookup table (already hierarchy-expanded)
+    # 1. per-tag membership from BIdCfg + tag tree; the client lookup table is only compared
     tags = {}
     check = {}
     for tid, node in sorted(FOOD.items(), key=lambda kv: kv[1]["TagName"]):
-        members = sorted(T2ID.get(tid, []))
-        derived = sorted(i for i in IDS if tid in closure(i))
-        check[node["TagName"]] = {"lookup_only": [nm(i) for i in set(members) - set(derived)],
-                                  "tree_only": [nm(i) for i in set(derived) - set(members)]}
+        members = sorted(MEMBERS[tid])
+        lookup = set(T2ID.get(tid, []))
+        check[node["TagName"]] = {"lookup_only": sorted(nm(i) for i in lookup - set(members)),
+                                  "tree_only": sorted(nm(i) for i in set(members) - lookup)}
         tags[node["TagName"]] = {
             "tag_id": tid, "enum": node["EnumName"], "display_name_en": tag_en(tid),
             "parent": TREE[node["ParentId"]]["TagName"] if node["ParentId"] in TREE else None,
@@ -134,8 +142,8 @@ def main():
                             "cookwaretype": r.get("cookwaretype"), "category": r.get("category"), "slots": slots})
     # 3. per-item view
     items = {}
-    for i in sorted({i for t in FOOD for i in T2ID.get(t, [])}):
-        ts = sorted(TREE[t]["TagName"] for t in FOOD if i in T2ID.get(t, []))
+    for i in sorted({i for t in FOOD for i in MEMBERS[t]}):
+        ts = sorted(TREE[t]["TagName"] for t in FOOD if i in MEMBERS[t])
         items[nm(i)] = {"id": i, "rank": rank(i), "tags": ts, "tags_en": sorted({label(t) for t in ts if label(t)}),
                         "direct": sorted(TREE[t]["TagName"] for t in direct_tags(i))}
     (HERE / "client_tags.json").write_text(json.dumps(tags, ensure_ascii=False, indent=1))
@@ -154,8 +162,8 @@ APP_TAGS = {
     "Freshwater Fish": ("食材_淡水鱼", "Client tag 淡水鱼 (EnumName is the swapped 'MarineFish', display 'Freshwater Fish')."),
     "Saltwater Fish": ("食材_海鱼", "Client tag 海鱼 (EnumName is the swapped 'FreshwaterFish', display 'Saltwater Fish')."),
     "Seafood": ("食材_海鲜", "Crab + Shrimp + Shellfish + Lobster + Sea Urchin + items tagged only 'Seafood' (starfish, sea squirt, sea cactus/pineapple, Giant Isopod, Sand Striker)."),
-    "Shrimp": ("食材_虾", "Display name 'Shrimp & Lobster' but lobsters are NOT members (Lobster is a sibling tag); includes mantis shrimps and Deep-Sea Clawed Lobster."),
-    "Lobster": ("食材_龙虾", "All 'Lobster'/'Spiny Lobster' creatures plus the Crayfish-type ones (True/Blue/Neptune/Spiny Blind Lobster, Langoustine). Not Deep-Sea Clawed Lobster (Shrimp), not Ornate Rock Lobster (no cooking tags)."),
+    "Shrimp": ("食材_虾", "Display name 'Shrimp & Lobster' but lobsters are NOT members (Lobster is a sibling tag); includes mantis shrimps."),
+    "Lobster": ("食材_龙虾", "All 'Lobster'/'Spiny Lobster' creatures plus the Crayfish-type ones (True/Blue/Neptune/Spiny Blind Lobster, Langoustine) and Deep-Sea Clawed Lobster (Shrimp before the 30.12.2026 hotfix). Not Ornate Rock Lobster (no cooking tags)."),
     "Crayfish": ("食材_鳌虾", "Tag exists (display 'Crayfish') but no item carries it and no recipe uses it. Wiki 'Lobster / Crayfish' slots are plain Lobster slots in the client."),
     "Crab": ("食材_蟹", "All crabs including hermit crabs. Red Egg Crab is poisonous and has no crab tag."),
     "Hermit Crab (Type)": ("食材_蟹", "No such client tag. Hermit crabs carry 食材_蟹 (Crab); wiki 'Crab / Hermit Crab (Type)' slots are plain Crab slots."),
@@ -183,7 +191,7 @@ APP_TAGS = {
         ("Meat", 2000050), ("Egg", 2000051), ("Milk", 2000052), ("Bamboo Shoot", 30268), ("Apple", 30161),
         ("Plum", 30169), ("Avocado", 30265), ("Mango", 30266), ("Cactus Fruit", 30267)]},
 }
-SRC_TAG = ["BinOutput/Json/Entities/TagToIdMappingCfg.json (gameplayTag -> idList, hierarchy-expanded)",
+SRC_TAG = ["BinOutput/Json/Entities/TagToIdMappingCfg.json (gameplayTag -> idList; comparison only, lags behind hotfixes)",
            "BinOutput/Json/NewTag/TagStructure_EntityTag.json (TagId/ParentId/Children)",
            "ExcelBinOutput/BIdCfg.json:tag_ingredients (direct tags)",
            "BinOutput/Json/NewTag/Data/EntityTag/TagUIData.json nameInGame.textId -> TextMap/TextMapEN.json"]
@@ -203,8 +211,8 @@ def build_app_tags(recipes):
                     used[t].add(a["quality"])
             if "item" in s:
                 used[s["item"]].add(None)
-    rare = set(T2ID[BY_NAME["食材_紫色"]])
-    gold = set(T2ID[BY_NAME["食材_金色"]])
+    rare = MEMBERS[BY_NAME["食材_紫色"]]
+    gold = MEMBERS[BY_NAME["食材_金色"]]
     out = {}
     for label_, (ref, rule) in APP_TAGS.items():
         if isinstance(ref, int):
@@ -220,7 +228,7 @@ def build_app_tags(recipes):
                 entry["note"] = "Item tag 食材_%s exists but recipes reference the item id directly." % {2000050: "肉", 2000051: "蛋", 2000052: "奶"}[ref]
         else:
             tid = BY_NAME[ref]
-            ids_ = sorted(i for i in T2ID.get(tid, []) if "(Placeholder)" not in nm(i))
+            ids_ = sorted(i for i in MEMBERS[tid] if "(Placeholder)" not in nm(i))
             entry = {"client_tag": ref, "client_tag_id": tid, "in_game_label": tag_en(tid),
                      "members": clean(nm(i) for i in ids_), "member_ids": ids_, "rule": rule,
                      "accepts_higher_quality": True, "accepts_variants": True,
@@ -242,10 +250,10 @@ def build_app_tags(recipes):
         out[label_] = entry
     out["_rules"] = {
         "slot_syntax": "BCookRecipeCfg.ingredientstypeN: '|' = OR between alternatives, '&' = AND (quality tag & category). ingredientsidN = exact item id. Every slot takes one item (sizeminN is always 1).",
-        "hierarchy": "An item fits a category slot if it carries that tag or any descendant tag (TagToIdMappingCfg is already expanded; verified identical to own closure over BIdCfg.tag_ingredients + TagStructure_EntityTag).",
+        "hierarchy": "An item fits a category slot if it carries that tag or any descendant tag (own closure over BIdCfg.tag_ingredients + TagStructure_EntityTag; differences from TagToIdMappingCfg are in lookup_vs_tree.json).",
         "no_quality_slot": "Accepts every quality (Common..Stellar) and every variant carrying the tag.",
         "rare_slot": "Requires tag 食材_紫色 (in-game 'Premium'): exactly the Rare-rank items. Stellar items carry 食材_金色 instead.",
-        "stellar_slot": "Requires tag 食材_金色 (in-game 'Prime'): Dreamcrown/<Colour> Crown crops and Stellar creatures. Stellar flowers (Starlace Bellflower, Champagne Canna, Frostwhite Winter Adonis) lack it; no recipe asks for a Stellar flower.",
+        "stellar_slot": "Requires tag 食材_金色 (in-game 'Prime'): Dreamcrown/<Colour> Crown crops and Stellar creatures, since the 30.12.2026 hotfix also 7 Stellar flowers; no recipe asks for a Stellar flower.",
         "untagged": "Poisonous creatures carry only 食材_毒性 and trophy fish/Ornate Rock Lobster carry no 食材 tag: they fit no category slot.",
         "cookware_ingredientstype": {{"煮锅": "Cooking Pot", "烤箱": "Oven", "榨汁机": "Blender"}[w["cookwarename"]]: [label(t) for t in w["ingredientstype"].split(",")]
                                      for w in load(V / "ExcelBinOutput/BCookWareCfg.json")},

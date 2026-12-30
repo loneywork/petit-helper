@@ -1,7 +1,7 @@
 {
  "_meta": {
   "generated_from": [
-   "vendor/CozyGameData live_1.0 build 6985807 d1911420 r1882322",
+   "vendor/CozyGameData live_1.0 build 6985807 d1928364 r1925359",
    "Miracle Parade (dish range estimates, cross-check)",
    "petitplanet.wiki Bucket API (names)"
   ],
@@ -28282,18 +28282,6 @@
    "shop_level": 2,
    "shown_per_day": 1
   },
-  "Maizeglow Brick Path": {
-   "price": 800,
-   "shop": "Glenn's Goods",
-   "currency": "Dough",
-   "page": "daily rotation",
-   "stock": 1,
-   "max_per_purchase": 1,
-   "store_row": 307103,
-   "store_group": 3071,
-   "shop_level": 2,
-   "shown_per_day": 1
-  },
   "Diamond Mosaic Brick Path": {
    "price": 800,
    "shop": "Glenn's Goods",
@@ -32197,7 +32185,16 @@
    "store_group": 85,
    "section": "Starry Surprise Picks",
    "shown_per_day": 8,
-   "unlock": "memo/tracker goal 3611"
+   "unlock": "memo/tracker goal 3611",
+   "other_offers": [
+    {
+     "price": 600,
+     "shop": "Neighbor Wardrobe",
+     "currency": "Neighbor Outfit Token",
+     "page": "daily rotation",
+     "store_row": 501171
+    }
+   ]
   },
   "Starlight Parade Pants": {
    "price": 1200,
@@ -33081,7 +33078,7 @@
    "store_row": 50102,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Polystar Nightgown": {
    "price": 500,
@@ -33093,7 +33090,7 @@
    "store_row": 50103,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Candyland Puffy Dress": {
    "price": 1830,
@@ -33105,7 +33102,7 @@
    "store_row": 50104,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Fernograff Jacket": {
    "price": 500,
@@ -33117,7 +33114,7 @@
    "store_row": 50109,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Polystar Slippers": {
    "price": 400,
@@ -33129,7 +33126,7 @@
    "store_row": 50121,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Candyland Boots": {
    "price": 730,
@@ -33141,7 +33138,7 @@
    "store_row": 50122,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Dark Latte School Shoes": {
    "price": 600,
@@ -33153,7 +33150,7 @@
    "store_row": 50125,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Handcrafted Tree Sapling Hat": {
    "price": 30,
@@ -33165,7 +33162,7 @@
    "store_row": 50132,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Handcrafted Waving Hand Bucket Hat": {
    "price": 120,
@@ -33177,7 +33174,7 @@
    "store_row": 50135,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Handcrafted Topo Bucket Hat": {
    "price": 120,
@@ -33189,7 +33186,7 @@
    "store_row": 50136,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Mocha Beret": {
    "price": 270,
@@ -33201,7 +33198,7 @@
    "store_row": 50143,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Fernograff Beanie": {
    "price": 300,
@@ -33213,7 +33210,7 @@
    "store_row": 50146,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Polystar Nightcap": {
    "price": 300,
@@ -33225,7 +33222,7 @@
    "store_row": 50147,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Ginkgo Leaf Straw Hat": {
    "price": 120,
@@ -33237,7 +33234,7 @@
    "store_row": 50149,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Foxtail Straw Hat": {
    "price": 120,
@@ -33249,7 +33246,7 @@
    "store_row": 50150,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Blue Feather Straw Hat": {
    "price": 120,
@@ -33261,7 +33258,7 @@
    "store_row": 50151,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Starry Night Straw Hat": {
    "price": 120,
@@ -33273,7 +33270,7 @@
    "store_row": 50152,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Red Apple Straw Hat": {
    "price": 120,
@@ -33285,7 +33282,7 @@
    "store_row": 50153,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Save Often Bucket Hat": {
    "price": 120,
@@ -33297,7 +33294,7 @@
    "store_row": 50154,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Shady Bucket Hat": {
    "price": 120,
@@ -33309,7 +33306,7 @@
    "store_row": 50155,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Peel Good Bucket Hat": {
    "price": 120,
@@ -33321,7 +33318,7 @@
    "store_row": 50156,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Rose Latte School Hairband": {
    "price": 500,
@@ -33333,7 +33330,7 @@
    "store_row": 50163,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Candyland Headband": {
    "price": 670,
@@ -33345,7 +33342,7 @@
    "store_row": 50166,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Beat Headband": {
    "price": 100,
@@ -33357,7 +33354,7 @@
    "store_row": 50171,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Hat-Trick Headband": {
    "price": 100,
@@ -33369,7 +33366,7 @@
    "store_row": 50172,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Goodie Headband": {
    "price": 100,
@@ -33381,7 +33378,7 @@
    "store_row": 50173,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Proverb Headband": {
    "price": 100,
@@ -33393,7 +33390,7 @@
    "store_row": 50174,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Doesn't Equal Headband": {
    "price": 100,
@@ -33405,7 +33402,7 @@
    "store_row": 50175,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164
+   "shown_per_day": 165
   },
   "Winter Banquet Dress": {
    "price": 1000,
@@ -33417,7 +33414,7 @@
    "store_row": 501162,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164,
+   "shown_per_day": 165,
    "unlock": "memo/tracker goal 3520",
    "open": "2026-12-04 06:00:00"
   },
@@ -33431,7 +33428,7 @@
    "store_row": 501163,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164,
+   "shown_per_day": 165,
    "unlock": "memo/tracker goal 3520",
    "open": "2026-12-04 06:00:00"
   },
@@ -33445,7 +33442,7 @@
    "store_row": 501164,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164,
+   "shown_per_day": 165,
    "unlock": "memo/tracker goal 3520",
    "open": "2026-12-04 06:00:00"
   },
@@ -33459,7 +33456,7 @@
    "store_row": 501165,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164,
+   "shown_per_day": 165,
    "unlock": "memo/tracker goal 3521",
    "open": "2027-01-25 06:00:00",
    "other_offers": [
@@ -33482,7 +33479,7 @@
    "store_row": 501166,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164,
+   "shown_per_day": 165,
    "unlock": "memo/tracker goal 3521",
    "open": "2027-01-25 06:00:00",
    "other_offers": [
@@ -33505,7 +33502,7 @@
    "store_row": 501167,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164,
+   "shown_per_day": 165,
    "unlock": "memo/tracker goal 3521",
    "open": "2027-01-25 06:00:00",
    "other_offers": [
@@ -33528,7 +33525,7 @@
    "store_row": 501168,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164,
+   "shown_per_day": 165,
    "unlock": "memo/tracker goal 3521",
    "open": "2027-01-25 06:00:00",
    "other_offers": [
@@ -33551,7 +33548,7 @@
    "store_row": 501169,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164,
+   "shown_per_day": 165,
    "unlock": "memo/tracker goal 3521",
    "open": "2027-01-25 06:00:00",
    "other_offers": [
@@ -33574,7 +33571,7 @@
    "store_row": 501170,
    "store_group": 501,
    "shop_level": 1,
-   "shown_per_day": 164,
+   "shown_per_day": 165,
    "unlock": "memo/tracker goal 3521",
    "open": "2027-01-25 06:00:00",
    "other_offers": [

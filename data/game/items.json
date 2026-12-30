@@ -9618,7 +9618,9 @@
   "quality_name": "Stellar",
   "tags": [
    "Flower",
+   "Ingredient Quality",
    "Ingredients",
+   "Prime",
    "Produce"
   ],
   "sell": 240,
@@ -9639,7 +9641,9 @@
   "quality_name": "Stellar",
   "tags": [
    "Flower",
+   "Ingredient Quality",
    "Ingredients",
+   "Prime",
    "Produce"
   ],
   "sell": 240,
@@ -9940,7 +9944,9 @@
   "quality_name": "Stellar",
   "tags": [
    "Flower",
+   "Ingredient Quality",
    "Ingredients",
+   "Prime",
    "Produce"
   ],
   "sell": 240,
@@ -10075,7 +10081,9 @@
   "quality_name": "Stellar",
   "tags": [
    "Flower",
+   "Ingredient Quality",
    "Ingredients",
+   "Prime",
    "Produce"
   ],
   "sell": 240,
@@ -10094,7 +10102,9 @@
   "quality_name": "Stellar",
   "tags": [
    "Flower",
+   "Ingredient Quality",
    "Ingredients",
+   "Prime",
    "Produce"
   ],
   "sell": 240,
@@ -10292,7 +10302,9 @@
   "quality_name": "Stellar",
   "tags": [
    "Flower",
+   "Ingredient Quality",
    "Ingredients",
+   "Prime",
    "Produce"
   ],
   "sell": 240,
@@ -10511,7 +10523,9 @@
   "quality_name": "Stellar",
   "tags": [
    "Flower",
+   "Ingredient Quality",
    "Ingredients",
+   "Prime",
    "Produce"
   ],
   "sell": 240,
@@ -23385,10 +23399,10 @@
   "tags": [
    "Ingredient Quality",
    "Ingredients",
+   "Lobster",
    "Meat (Type)",
    "Premium",
-   "Seafood",
-   "Shrimp"
+   "Seafood"
   ],
   "sell": 59,
   "icon": "43118.png"
