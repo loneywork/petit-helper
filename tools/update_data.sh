@@ -68,7 +68,7 @@ fi
 
 # 3. сборщики (независимые — параллельно, не больше 4)
 step "сборщики"
-rm -rf "$BUILD/ru" "$BUILD/database" "$BUILD/tags" "$BUILD/recipes" "$BUILD/compost" "$BUILD/gifts" "$BUILD/prices" "$BUILD/datamine" "$BUILD/catalog" "$BUILD/flowers" "$BUILD/astro" "$BUILD/i18n"
+rm -rf "$BUILD/ru" "$BUILD/database" "$BUILD/tags" "$BUILD/recipes" "$BUILD/compost" "$BUILD/gifts" "$BUILD/prices" "$BUILD/datamine" "$BUILD/catalog" "$BUILD/flowers" "$BUILD/astro" "$BUILD/i18n" "$BUILD/effects" "$BUILD/events"
 run_stage() {
   for s in $1; do
     if ! (cd "$ROOT/tools/pipeline" && nice -n 10 "$PY" "$s.py") >"$BUILD/logs/$s.log" 2>&1; then
@@ -116,6 +116,18 @@ step "языки"
   || { echo "ОШИБКА в build_i18n.py (build/logs/build_i18n.log):" >&2; tail -15 "$BUILD/logs/build_i18n.log" >&2; exit 1; }
 echo "   $(tail -1 "$BUILD/logs/build_i18n.log" | cut -c1-250)"
 
+# 4г. эффекты блюд: описание на всех языках, длительность, для чего
+step "эффекты блюд"
+(cd tools/pipeline && nice -n 10 "$PY" build_effects.py) >"$BUILD/logs/build_effects.log" 2>&1 \
+  || { echo "ОШИБКА в build_effects.py (build/logs/build_effects.log):" >&2; tail -15 "$BUILD/logs/build_effects.log" >&2; exit 1; }
+echo "   $(tail -1 "$BUILD/logs/build_effects.log" | cut -c1-200)"
+
+# 4д. праздничные вехи с датами для «Сегодня»
+step "события"
+(cd tools/pipeline && nice -n 10 "$PY" build_events.py) >"$BUILD/logs/build_events.log" 2>&1 \
+  || { echo "ОШИБКА в build_events.py (build/logs/build_events.log):" >&2; tail -15 "$BUILD/logs/build_events.log" >&2; exit 1; }
+echo "   $(tail -1 "$BUILD/logs/build_events.log" | cut -c1-200)"
+
 # 5. data/game во временную папку
 step "build_game_data"
 rm -rf "$NEW"
@@ -155,6 +167,9 @@ if (no := sorted(i for i, v in ast["items"].items() if not v.get("icon") or v["i
 ru_astro = json.loads((d / "i18n" / "ru.json").read_text()).get("astro", {})
 if (no := sorted(set(ast["strings"]) - set(ru_astro))):
     sys.exit(f"проверка: в i18n/ru.json нет строк Астровояжа {no[:10]}")
+fx = json.loads((d / "effects.json").read_text())["effects"]
+if (no := sorted({r["effect"] for r in json.loads((d / "recipes.json").read_text()) if r.get("effect")} - set(fx))):
+    sys.exit(f"проверка: в effects.json нет эффектов {no}")
 langs = sorted(p.stem for p in (d / "i18n").glob("*.json"))
 if len(langs) != 15:
     sys.exit(f"проверка: в i18n не 15 языков ({langs})")

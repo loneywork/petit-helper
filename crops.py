@@ -1,15 +1,44 @@
 """Раздел «Овощи» (вкладка «Сад»): data/game/crops.json на языке интерфейса. Механика и что в ней выведено —
 research/crops/REPORT.md, модель — tools/pipeline/crop_model.py."""
+import datetime
 import json
 from pathlib import Path
 
 import i18n
+from gametime import server_now
 
 ROOT = Path(__file__).parent
 C = json.loads((ROOT / "data" / "game" / "crops.json").read_text(encoding="utf-8"))
 TIERS = ("small", "normal", "alien", "giant", "king")
 KIND_ORDER = {"flower": 0, "bush": 1, "tree": 2, "crop": 3}
+MARKET_SEEDS = {c["seed"] for c in C["crops"] if c["market"]}
 _CACHE = {}
+
+
+def market_now(server=None, now=None):
+    """Рынок в этот момент (для «Разбора»): что он берёт, почём и до какого времени.
+    items — EN-имя урожая любого грейда → {seed, grade, price: [от, до], base}; лимит limit — на культуру (seed) в день на своей
+    планете, friend_limit — на чужой. Гленн покупает и их, по обычной цене base: так ответил игрок 30.12.2026, хотя текст игры (TextMap 493905493) говорит обратное.
+    fresh_from — урожай, собранный раньше, рынок берёт за stale_percent % цены. Время from/until/next_price — по серверу.
+    Нет периода в таблице — None."""
+    M = C["rules"]["market"]
+    t = server_now(now, server)
+    stamp = t.strftime("%Y-%m-%d %H:%M:%S")
+    w = next((w for w in M["schedule"] if w["from"] <= stamp <= w["to"]), None)
+    if not w:
+        return None
+    seeds = [s for g in w["groups"] for s in g["seeds"]]
+    items = {}
+    for c in C["crops"]:
+        if c["seed"] in seeds:
+            for k, x in [(k, c["tiers"][k]) for k in TIERS] + [("radiant", r) for r in c["radiant"]]:
+                if x.get("gm"):
+                    items[i18n.g("en", "n", x["item"])] = {"seed": c["seed"], "grade": k, "price": x["gm"], "base": x["sell"]}
+    resets = [t.strftime("%Y-%m-%d ") + h for h in M["price_reset"].split(",")]
+    tomorrow = (t + datetime.timedelta(days=1)).strftime("%Y-%m-%d ") + M["price_reset"].split(",")[0]
+    return {"seeds": seeds, "items": items, "limit": M["sell_limit"], "friend_limit": M["friend_sell_limit"],
+            "from": w["from"], "until": w["to"], "fresh_from": w["from"], "stale_percent": 100 - int(M["off_week_discount"]),
+            "next_price": next((r for r in resets if r > stamp), tomorrow)}
 
 
 def data(lang):

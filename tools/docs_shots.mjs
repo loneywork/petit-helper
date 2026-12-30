@@ -3,7 +3,7 @@
 import { chromium } from 'playwright-core';
 import fs from 'fs';
 
-const ROOT = `${process.env.HOME}/projects/petit-cook`;
+const ROOT = process.env.PETIT_COOK_ROOT || `${process.env.HOME}/projects/petit-cook`;
 const SRC = process.argv[2] || `${ROOT}/samples`;
 const LANG = process.argv[3] || 'en';
 const OUT = `${ROOT}/docs/${LANG}`;
@@ -11,8 +11,8 @@ fs.mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ executablePath: `${process.env.HOME}/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome` });
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1.5 });
 page.on('dialog', d => d.accept());
-await page.addInitScript(l => { localStorage.setItem('lang', l); localStorage.setItem('setupDone', '1'); localStorage.setItem('level', '8'); localStorage.setItem('farmLevel', '10'); }, LANG);
-await page.goto('http://127.0.0.1:8765/');
+await page.addInitScript(l => { localStorage.setItem('lang', l); localStorage.setItem('setupDone', '1'); localStorage.setItem('level', '8'); localStorage.setItem('farmLevel', '10'); localStorage.setItem('server', 'europe'); localStorage.setItem('theme', 'light'); }, LANG);
+await page.goto((process.env.PETIT_COOK_URL || 'http://127.0.0.1:8765/') + '#cook');
 for (const f of fs.readdirSync(SRC).filter(f => f.endsWith('.png'))) {
   const b64 = fs.readFileSync(`${SRC}/${f}`).toString('base64');
   await page.evaluate(async (b64) => {
@@ -38,10 +38,12 @@ await page.click('#tabs [data-tab=gifts]'); await page.waitForTimeout(1500);
 await shot('section:has(#giftPlan)', 'gifts');
 await page.click('#tabs [data-tab=triage]'); await page.waitForTimeout(1500);
 await page.evaluate(() => { document.querySelectorAll('.tri tbody tr').forEach((r, i) => { if (i > 9) r.style.display = 'none'; }); });
-await shot('section:has(#triList)', 'triage');
+await page.screenshot({ path: `${OUT}/triage.png` });
 await page.click('#main-triage .seg [data-go=compost]'); await page.click('#fert [data-t=vigor]'); await page.waitForTimeout(1200);
 await shot('section:has(#cpResult)', 'compost');
-await page.click('#tabs [data-tab=clothes]'); await page.waitForTimeout(1500);
+await page.click('#tabs [data-tab=today]'); await page.waitForTimeout(2500); await page.evaluate(() => scrollTo(0, 0)); await page.screenshot({ path: `${OUT}/today.png` });
+await page.click('#tabs [data-tab=triage]'); await page.click('#main-triage .seg [data-go=compost]'); await page.waitForTimeout(800);
+await page.click('#main-compost .seg [data-go=clothes]'); await page.waitForTimeout(1500);
 await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(300);
 await page.screenshot({ path: `${OUT}/clothes.png` });
 await page.click('#tabs [data-tab=catalog]'); await page.waitForSelector('#catList .catcard', { timeout: 60000 }); await page.waitForTimeout(1500);

@@ -23,7 +23,8 @@ systemctl --user restart petit-cook-ui   # или запуск с --restart
    - `build_compost.py`, `build_gifts.py`, `build_prices.py`;
    - `build_datamine.py`: RU-имена тегов и верстак (BRecipeCfg → diy_uses);
    - `build_ru.py`: запасной словарь RU-имён (`data/ru_game.json`).
-4. `icons.py` скачивает иконки starcove 128px только для id, у которых нет `data/game/icons/<id>.png`.
+4. `icons.py` скачивает иконки starcove 128px только для id, у которых нет `data/game/icons/<id>.png`,
+   и портреты соседей в `data/game/npc/<id>.png` (только портреты: `icons.py --npc`).
    Затем `build_catalog.py` собирает `build/catalog/catalog.json` — каталог всех живых предметов (см. ниже) и
    докачивает иконки мебели, инструментов и прочего (2 потока, пауза 0,25 с; только id со starcove).
 4в. `build_flowers.py` собирает `build/flowers/flowers.json` для вкладки «Цветы»: виды цветов (`BItemCfg.setid` →
@@ -44,6 +45,9 @@ systemctl --user restart petit-cook-ui   # или запуск с --restart
    кусты цветов по уровню, руда с шансом за удар (`BDropStone2Cfg`), сундучки семян, сюрприз-боксы зон и прочие
    источники (`BItemCfg.sourceid`); обратный индекс «предмет → где». Строки зон и островков — секция `astro` в
    `build_i18n.py`. Заметки сборки — `build/astro/notes.json`. Разбор механики — `research/astro/REPORT.md` (локально).
+4е. `build_effects.py` собирает `build/effects/effects.json` (копируется в `data/game/effects.json`): 18 эффектов блюд из
+   `BBuffCfg` с описанием на 15 языках, длительностью или числом применений и занятием для фильтра «Для чего»
+   (по значку эффекта `bufficon`: новый значок надо добавить в `FOR`).
 5. `tools/build_game_data.py --out data/game.new` собирает items, recipes, compost, gifts, prices, diy_uses,
    tags_ru, catalog, meta и icons. После этого проверяются размеры файлов (catalog: ≥ 3000 записей, ≤ 8 МБ,
    ≥ 80% с «как получить»).
@@ -91,7 +95,16 @@ recipe_card, teaches, seed, plant, grows, harvest, where, gift, react, trade_in,
   источник рецепта блюда. Источник «магазин N» убирается, если есть строка в `shop` (prices.json `shop`, по `store_row`).
 - `where` (существа): `BItemCfg.area/galaxy/appeartime/appearweather/appearseason`; ключи галактики, времени и погоды —
   хэш Java `String.hashCode` → TextMap, среды обитания и сезоны — словари в `build_catalog.py`.
+- `odds` (существа своей планеты): доля в обычном наборе места по сезону, погоде и времени: `BEcologyCfg` → `BEcologyPoolCfg` →
+  `BEcologyGalaxyPoolCfg.normalpoolld` → `BRandomPoolCfg.weight` (вывод). Сверено с подписями игры: есть у 204 из 209 домашних
+  существ. Осенние наборы пока копия зимних, их пропускаем: осени нет в подписях ни одного существа.
+- `meta.calendar`: сезоны по датам (`BDateActivitySeasonCfg`, время сервера) и какая погода бывает в сезоне.
+- `shop[].from/to`: даты страницы магазина (`BStorePageCfg.opentime/closetime`, время сервера).
 - `gift`: бит 10 маски `BForbiddenActionsCfg` = «нельзя подарить», доверие — `BItemFavorCfg`; у одежды — clothing.json.
   `react` — `gifts.json item_reactions`, только для того, что можно подарить.
 - `cook`: число вышедших рецептов, в слот которых предмет подходит (как `petit_cook.fits`). `diy_uses` — рецепты
   верстака с живым результатом.
+
+## Проверка распознавания
+
+`OMP_NUM_THREADS=2 nice .venv/bin/python tools/scan_check.py --video [картинки или папки]` проверяет рабочий `recognize.py` на `samples/`: ширины 1920-3840, обрезка, два монитора, игра в окне, осветлённый HDR, почти пустые вкладки, посторонние картинки (свои можно добавить аргументами), запомненные названия и собранные из `samples/` ролики.

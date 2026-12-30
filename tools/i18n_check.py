@@ -22,9 +22,9 @@ CATS = {"en": {"one", "other"}, "de": {"one", "other"}, "tr": {"one", "other"}, 
 # языки, где существительное после числа меняет форму (в tr/id/vi и CJK — нет)
 NOUN_LANGS = ("en", "ru", "de", "fr", "es", "pt", "it")
 # «{n} слово», где слово не зависит от числа: сокращения, прилагательные-наречия, неизменяемые термины
-NOUN_OK = {"st.unsure", "unsure_pending", "tr.sell", "tr.sell_diy", "tr.compost_diy", "tr.cook_more", "hist_more", "cp_put",
-           "cat_shown", "found_of", "cl_need", "src.manna", "hist_compost", "tri_diy", "cook_n", "cat_note", "show_all_n",
-           "cp_done_sum", "cp_locked", "blocked.level", "src.chef", "src.bond", "need_lvl"}
+NOUN_OK = {"qty_range", "st.unsure", "unsure_pending", "tri_each", "tr.cook_more", "hist_more", "cp_put",
+           "cat_shown", "found_of", "cl_need", "src.manna", "hist_compost", "cook_n", "cat_note", "show_all_n",
+           "cp_done_sum", "cp_locked", "blocked.level", "src.chef", "src.bond", "need_lvl", "lv.shop"}
 SEASONS = {"Spring": "春", "Summer": "夏", "Autumn": "秋", "Winter": "冬"}
 
 
@@ -35,6 +35,13 @@ def plural_errs(lang, k, v, v_en):
     if lang in NOUN_LANGS and k not in NOUN_OK and re.search(r"\{n\}\s+(?!\{)[^\W\d_]{3,}", v):
         return [f"{k}: «{{n}} сущ.» без форм множественного числа"]
     return []
+
+
+def compost_errs(ui):
+    """Виды материалов компостера приходят из данных игры: у каждого должна быть подпись ck.<вид>."""
+    c = json.loads((ROOT / "data" / "game" / "compost.json").read_text(encoding="utf-8"))["items"]
+    kinds = {x.get("category") for x in (c.values() if isinstance(c, dict) else c)} - {None}
+    return [f"нет подписи ck.{k}" for k in sorted(kinds) if f"ck.{k}" not in ui]
 
 
 def game_errs(lang, game):
@@ -84,7 +91,7 @@ def main():
                     errs.append(f"{k}: кириллица")
             errs += plural_errs(lang, k, v, en[k])
         game = json.loads((GAME / f"{lang}.json").read_text(encoding="utf-8")) if (GAME / f"{lang}.json").exists() else {}
-        errs += game_errs(lang, game)
+        errs += game_errs(lang, game) + compost_errs(d)
         game_en = json.loads((GAME / "en.json").read_text(encoding="utf-8"))
         cov = " ".join(f"{s} {100 * len(game.get(s, {})) / max(1, len(game_en.get(s, {}))):.0f}%" for s in ("n", "d", "term"))
         print(f"{lang}: интерфейс {len(en) - 1 - len(missing)}/{len(en) - 1}"

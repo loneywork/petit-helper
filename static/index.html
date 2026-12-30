@@ -8,6 +8,19 @@
 <link rel="preload" href="/static/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#f1ebd9">
 <script>
+// тема: выбор в «Настройках» (localStorage.theme), без него — как в системе; ставится до первой отрисовки, поэтому без вспышки
+(() => {
+  const dark = matchMedia("(prefers-color-scheme: dark)"), root = document.documentElement;
+  window.applyTheme = () => {
+    let v = null;
+    try { v = localStorage.getItem("theme"); } catch { /* хранилище закрыто */ }
+    root.dataset.theme = (v ? v === "dark" : dark.matches) ? "dark" : "light";
+    document.querySelector("meta[name=theme-color]").content = getComputedStyle(root).getPropertyValue("--bg").trim();
+  };
+  applyTheme();
+  dark.addEventListener("change", applyTheme);
+  addEventListener("storage", e => { if (e.key === "theme" || e.key === null) applyTheme(); });  // выбор во втором окне
+})();
 // язык: сохранённый выбор → язык браузера → EN; словарь интерфейса грузится до основного скрипта
 (() => {
   const LANGS = ["en", "ru", "chs", "cht", "jp", "kr", "de", "fr", "es", "pt", "it", "id", "th", "tr", "vi"];
@@ -29,51 +42,84 @@
 <body>
 <a class="skiplink" href="#can" id="skipLink" data-i18n="skip_results"></a>
 <div id="offline" class="hidden" role="alert"><span data-i18n="offline"></span> <button id="offRetry" data-i18n="offline_retry"></button></div>
+<div id="saveFail" class="hidden" role="alert"><span data-i18n="save_failed"></span> <button id="saveRetry" data-i18n="retry"></button></div>
 <div id="updBar" class="hidden" role="status"></div>
 <header>
   <h1>Petit Planet</h1>
   <nav class="tabs" id="tabs" role="tablist" data-i18n-aria="tabs_aria">
+    <button role="tab" id="tab-today" data-tab="today" aria-selected="false" tabindex="-1"><span data-i18n="tab.today"></span></button>
     <button role="tab" id="tab-cook" data-tab="cook" aria-selected="true"><span data-i18n="tab.cooking"></span></button>
-    <button role="tab" id="tab-gifts" data-tab="gifts" aria-selected="false" tabindex="-1"><span class="long" data-i18n="tab.gifts"></span><span class="short" data-i18n="tab.gifts_s" aria-hidden="true"></span></button>
-    <button role="tab" id="tab-triage" data-tab="triage" aria-selected="false" tabindex="-1"><span class="long" data-i18n="tab.triage"></span><span class="short" data-i18n="tab.triage_s" aria-hidden="true"></span></button>
-    <button role="tab" id="tab-clothes" data-tab="clothes" aria-selected="false" tabindex="-1"><span class="long" data-i18n="tab.clothes"></span><span class="short" data-i18n="tab.clothes_s" aria-hidden="true"></span></button>
-    <button role="tab" id="tab-flowers" data-tab="flowers" aria-selected="false" tabindex="-1"><span class="long" data-i18n="tab.flowers"></span><span class="short" data-i18n="tab.flowers_s" aria-hidden="true"></span></button>
+    <button role="tab" id="tab-gifts" data-tab="gifts" data-i18n-aria="tab.gifts" aria-selected="false" tabindex="-1"><span class="long" data-i18n="tab.gifts"></span><span class="short" data-i18n="tab.gifts_s" aria-hidden="true"></span></button>
+    <button role="tab" id="tab-triage" data-tab="triage" data-i18n-aria="tab.triage" aria-selected="false" tabindex="-1"><span class="long" data-i18n="tab.triage"></span><span class="short" data-i18n="tab.triage_s" aria-hidden="true"></span></button>
+    <button role="tab" id="tab-flowers" data-tab="flowers" data-i18n-aria="tab.flowers" aria-selected="false" tabindex="-1"><span class="long" data-i18n="tab.flowers"></span><span class="short" data-i18n="tab.flowers_s" aria-hidden="true"></span></button>
     <button role="tab" id="tab-catalog" data-tab="catalog" aria-selected="false" tabindex="-1"><span data-i18n="tab.catalog"></span></button>
     <button role="tab" id="tab-astro" data-tab="astro" aria-selected="false" tabindex="-1"><span data-i18n="tab.astro"></span></button>
     <button role="tab" id="tab-settings" data-tab="settings" aria-selected="false" tabindex="-1"><span data-i18n="tab.settings"></span></button>
   </nav>
   <button id="lvlChip" class="lvlchip"></button>
 </header>
+<!-- один ориентир main на страницу: разделы внутри него — панели вкладок (role=tabpanel) -->
+<div role="main">
 <div class="invbar-wrap"><div id="invBar" class="invbar hidden" role="status"></div></div>
+
+<main data-tab="today" id="main-today" role="tabpanel" aria-labelledby="tab-today" class="hidden">
+  <section class="tdhead"><h2><span data-i18n="tab.today"></span> <small id="tdDate"></small></h2><div id="tdLine"></div><div id="tdErr" class="hidden"></div><div id="tdJump" class="chips"></div></section>
+  <div class="tdgrid">
+    <section id="tdPaste" class="hidden"></section>
+    <section id="tdGifts" class="hidden"></section>
+    <section id="tdCook" class="hidden"></section>
+    <section id="tdSell" class="hidden"></section>
+    <section id="tdMarket" class="hidden"></section>
+    <section id="tdCatch" class="hidden"></section>
+    <section id="tdSoon" class="hidden"></section>
+    <section id="tdTodo"><div class="tdh"><h3 data-i18n="td.todo"></h3></div><ul id="tdTodoList"></ul>
+      <form id="tdTodoForm"><input type="text" id="tdTodoNew" maxlength="120" autocomplete="off" data-i18n-ph="td.todo_ph" data-i18n-aria="td.todo_ph"><button data-i18n="add_btn"></button></form>
+      <p class="empty"><small data-i18n="td.todo_note"></small></p></section>
+  </div>
+</main>
 
 <main data-tab="cook" id="main-cook" role="tabpanel" aria-labelledby="tab-cook">
   <div class="seg" role="group" data-i18n-aria="tab.cooking"><button data-go="cook" data-i18n="tab.cook"></button><button data-go="search" data-i18n="tab.search"></button></div>
-  <section id="setupCard" class="setup hidden" aria-labelledby="setupH">
-    <h2 id="setupH" data-i18n="setup_title"></h2>
-    <p class="setup-intro" data-i18n="setup_intro"></p>
-    <div class="setup-grid">
-      <label><span data-i18n="level_label"></span> <select id="obLevel" aria-describedby="obLevelErr"></select><small data-i18n="level_hint"></small>
-        <small id="obLevelErr" class="warn hidden" role="alert" data-i18n="setup_need_level"></small></label>
-      <label><span data-i18n="cp_farm"></span> <select id="obFarm"></select><small data-i18n="farm_hint"></small></label>
-      <label><span data-i18n="lang_label"></span> <select id="obLang" class="langs"></select></label>
-    </div>
-    <h3 data-i18n="setup_nbrs"></h3>
-    <div class="setup-nbbtns"><button type="button" class="linkbtn" id="obAll" data-i18n="nb_all"></button> <button type="button" class="linkbtn" id="obNone" data-i18n="nb_none"></button></div>
-    <div class="chips" id="obNbrs" role="group" data-i18n-aria="setup_nbrs"></div>
-    <p class="empty"><small data-i18n="nb_always"></small></p>
-    <div class="setup-btns"><button class="primary" id="obDone" data-i18n="setup_done"></button> <button id="obSkip" data-i18n="setup_skip"></button></div>
-  </section>
+
+  <div id="cookBar" class="cookbar hidden">
+    <button type="button" data-fold="inSec" aria-controls="inSec"></button><button type="button" data-fold="unsureBox" class="ask" aria-controls="unsureBox"></button>
+  </div>
+  <div id="cookJump" class="cookjump hidden"><button type="button" data-jump="canSec"></button><button type="button" data-jump="almostSec"></button><button type="button" data-jump="invSec" data-i18n="inv_title"></button></div>
 
   <section id="inSec">
     <div id="drop" class="big">
-      <div class="drop-big"><span data-i18n-html="drop1"></span><br><span data-i18n="drop2"></span>
-        <button type="button" class="pick linkbtn" data-i18n="drop_pick"></button>.<br><span data-i18n="drop_video"></span></div>
+      <div class="drop-big"><h2 data-i18n="start_title"></h2>
+        <p class="kbdhint" data-i18n-html="start_text"></p><p class="touchhint" data-i18n="start_touch"></p>
+        <button type="button" class="pick primary" data-i18n="pick_files"></button>
+        <p class="empty" data-i18n="start_more"></p></div>
       <div class="drop-line"><span data-i18n-html="drop_line"></span>
         <button type="button" class="pick" data-i18n="pick_files"></button><button id="reset" class="linkbtn" data-i18n="reset"></button></div>
     </div>
     <input id="file" type="file" accept="image/*,video/*,.mkv" multiple hidden>
     <div id="shots" aria-live="polite"></div>
     <p id="shotInfo" class="shotinfo hidden"></p>
+    <div id="startLinks"><span data-i18n="start_nosnap"></span>
+      <button type="button" class="linkbtn" data-goto="catalog" data-i18n="tab.catalog"></button><button type="button" class="linkbtn" data-goto="search" data-i18n="tab.search"></button><button type="button" class="linkbtn" data-goto="flowers" data-i18n="tab.flowers"></button><button type="button" class="linkbtn" data-goto="astro" data-i18n="tab.astro"></button>
+      <button type="button" class="linkbtn hidden" id="restoreCleared" data-i18n="restore_cleared"></button>
+      <button type="button" class="linkbtn" id="startManual" data-i18n="start_manual"></button></div>
+  </section>
+
+  <section id="setupCard" class="setup hidden" aria-labelledby="setupH">
+    <h2><button type="button" class="nm2" id="setupH" data-i18n="setup_title"></button></h2>
+    <p class="setup-intro" data-i18n="setup_intro"></p>
+    <div class="setup-grid">
+      <label><span data-i18n="level_label"></span> <select id="obLevel" aria-describedby="obLevelErr"></select><small data-i18n="level_hint"></small>
+        <small id="obLevelErr" class="warn hidden" role="alert" data-i18n="setup_need_level"></small></label>
+      <label><span data-i18n="cp_farm"></span> <select id="obFarm"></select><small data-i18n="farm_hint"></small></label>
+      <label><span data-i18n="srv_label"></span> <select id="obServer"></select><small class="srvguess" data-i18n="srv_guess"></small></label>
+      <label><span data-i18n="lang_label"></span> <select id="obLang" class="langs"></select></label>
+    </div>
+    <h3 data-i18n="setup_nbrs"></h3>
+    <div class="setup-nbbtns"><button type="button" class="linkbtn" id="obAll" data-i18n="nb_all"></button> <button type="button" class="linkbtn" id="obNone" data-i18n="nb_none"></button></div>
+    <div class="chips" id="obNbrs" role="group" data-i18n-aria="setup_nbrs"></div>
+    <p class="empty"><small data-i18n="nb_always"></small></p>
+    <p class="empty"><small data-i18n="setup_nbrs_none"></small></p>
+    <div class="setup-btns"><button class="primary" id="obDone" data-i18n="setup_done"></button> <button id="obSkip" data-i18n="setup_skip"></button></div>
   </section>
 
   <section id="unsureBox" class="hidden" aria-labelledby="unsureH">
@@ -84,33 +130,37 @@
   <section id="canSec">
     <h2 id="canH"><span data-i18n="can_title"></span> <small id="canNote"></small></h2>
     <div id="lvlWarn" class="warnbar hidden"></div>
-    <div class="opts-row">
-      <div class="chips kitchens" role="group" data-i18n-aria="kitchen_aria"></div>
-      <div class="chips" id="bookFilter" role="group" data-i18n-aria="book_aria">
-        <button data-b="" data-i18n="all"></button><button data-b="mine" data-i18n="book.mine"></button><button data-b="missing" data-i18n="book.missing"></button>
-        <button data-b="discover" data-i18n="sf.discover" data-i18n-title="book.discover_title"></button>
+    <div class="cpanel" id="canPanel">
+      <button type="button" id="canFBtn" aria-expanded="false" aria-controls="canFilters"><span data-i18n="filters"></span> <b id="canFCount"></b></button>
+      <div class="cfilters" id="canFilters">
+        <label class="fsel"><span data-i18n="kitchen_l"></span><select id="canKitchen"></select></label>
+        <label class="fsel" data-i18n-title="learned_hint"><span data-i18n="grp.book"></span><select id="bookFilter"><option value="" data-i18n="all"></option><option value="mine" data-i18n="book.mine"></option><option value="missing" data-i18n="book.missing"></option><option value="discover"></option></select></label>
+        <label class="fsel"><span data-i18n="for_l"></span><select id="canFor" class="forsel"></select></label>
       </div>
-      <label><span data-i18n="sort_label"></span> <select id="sortBy"><option value="strength" data-i18n="sort.strength"></option><option value="times" data-i18n="sort.times"></option><option value="name" data-i18n="sort.name"></option></select></label>
+      <label class="fsel fsort"><span data-i18n="sort_label"></span><select id="sortBy" data-i18n-aria="sort_label"><option value="strength" data-i18n="sort.strength"></option><option value="price" data-i18n="sort.price"></option><option value="times" data-i18n="sort.times"></option><option value="name" data-i18n="sort.name"></option></select></label>
+      <button id="menuBtn" aria-expanded="false" aria-controls="menuPanel" data-i18n-title="menu_btn"><span class="long" data-i18n="menu_btn_s"></span><span class="short" data-i18n="menu_btn_xs"></span></button>
     </div>
     <p class="empty learned-note" id="learnedNote"></p>
-    <div class="opts-row">
-      <button id="menuBtn" data-i18n="menu_btn"></button>
-      <label><span data-i18n="menu_max"></span> <select id="menuMax"><option value="">∞</option><option>1</option><option>2</option><option>3</option><option>5</option></select></label>
+    <div id="menuPanel" class="menu-panel hidden">
+      <label class="mmax"><input type="checkbox" id="menuGifts" checked> <span data-i18n="menu_gifts"></span></label>
+      <label class="mmax"><span data-i18n="menu_max"></span> <select id="menuMax"><option value="">∞</option><option>1</option><option>2</option><option>3</option><option>5</option></select></label>
+      <div id="menuBody"></div>
     </div>
-    <div id="menuPanel" class="menu-panel hidden"></div>
     <div id="cooked" class="hidden"><span data-i18n="cooked_label"></span><span class="list"></span>
-      <button id="undoCook" data-i18n="undo_last"></button></div>
+      <button id="undoCook" data-i18n="undo_last"></button><details class="dayhist hidden"></details></div>
     <div class="dishes" id="can" tabindex="-1"></div>
   </section>
 
   <section id="invSec">
+    <button type="button" class="linkbtn hidden" id="invBack"></button>
     <details id="invBox">
       <summary><span data-i18n="inv_title"></span> <small id="invNote" style="font-weight:400;color:var(--muted)"></small></summary>
       <div class="invtools">
         <input type="search" id="invSearch" data-i18n-ph="inv_search" data-i18n-aria="inv_search" autocomplete="off">
         <div class="chips invtabs" id="invFilter" role="group" data-i18n-aria="inv_title"></div>
       </div>
-      <p class="empty" style="margin:8px 0" data-i18n="inv_hint"></p>
+      <p class="empty invhint" style="margin:8px 0" data-i18n="inv_hint"></p>
+      <div class="invfix hidden" id="invFix"></div>
       <div class="inv" id="inv"></div>
       <div class="addrow">
         <input type="text" id="addName" list="allnames" data-i18n-ph="add_ph" data-i18n-aria="item_aria">
@@ -124,6 +174,7 @@
 
   <section id="almostSec">
     <h2><span data-i18n="almost_title"></span> <small id="almostNote"></small></h2>
+    <div id="almostTop" class="chips openers hidden"></div>
     <div class="dishes" id="almost"></div>
     <div class="more-row"><button id="almostMore" class="hidden"></button></div>
   </section>
@@ -146,30 +197,35 @@
         <button data-b="" data-i18n="all"></button><button data-b="mine" data-i18n="book.mine"></button><button data-b="missing" data-i18n="book.missing"></button>
         <button data-b="discover" data-i18n="sf.discover"></button>
       </div>
-      <label><span data-i18n="sort_label"></span> <select id="searchSort"><option value="name" data-i18n="sort.name"></option><option value="level" data-i18n="sort.level"></option><option value="strength" data-i18n="sort.strength"></option></select></label>
+      <label><span data-i18n="for_l"></span> <select id="searchFor" class="forsel"></select></label>
+      <label><span data-i18n="sort_label"></span> <select id="searchSort"><option value="name" data-i18n="sort.name"></option><option value="level" data-i18n="sort.level"></option><option value="strength" data-i18n="sort.strength"></option><option value="price" data-i18n="sort.price"></option></select></label>
     </div>
     </details>
     <div class="searchnote"><span id="searchNote"></span> <button id="markAll" class="sm" data-i18n="mark_all"></button></div>
     <p class="empty hint-line" data-i18n="search_note2"></p>
     <div class="dishes" id="searchList"></div>
+    <div class="more-row"><button id="searchMore" class="hidden" data-i18n="show_more"></button></div>
   </section>
 </main>
 
 <main data-tab="triage" id="main-triage" role="tabpanel" aria-labelledby="tab-triage" class="hidden">
-  <div class="seg" role="group" data-i18n-aria="tab.triage"><button data-go="triage" data-i18n="seg.advice"></button><button data-go="compost" data-i18n="tab.compost"></button></div>
+  <div class="seg" role="group" data-i18n-aria="tab.triage"><button data-go="triage" data-i18n="seg.advice"></button><button data-go="compost" data-i18n="tab.compost"></button><button data-go="clothes" data-i18n="tab.clothes"></button></div>
   <section>
-    <h2><span data-i18n="tri_title"></span> <small data-i18n="tri_sub"></small></h2>
-    <p class="empty" style="margin:-4px 0 12px" data-i18n="tri_intro"></p>
-    <div class="chips" id="triFilter" style="margin-bottom:12px" role="group" data-i18n-aria="tri_title">
-      <button data-f="" data-i18n="all"></button><button data-f="gift" data-i18n="rec.gift"></button><button data-f="cook" data-i18n="rec.cook"></button>
-      <button data-f="craft" data-i18n="rec.craft"></button><button data-f="keep" data-i18n="rec.keep"></button><button data-f="sell" data-i18n="rec.sell"></button><button data-f="compost" data-i18n="rec.compost"></button>
-    </div>
+    <h2><span data-i18n="tri_title"></span> <small id="triSum"></small></h2>
+    <div class="tridone hidden" id="triDone"><span data-i18n="cooked_label"></span> <span class="list"></span> <button type="button" class="sm" id="triUndo" data-i18n="undo_last"></button></div>
+    <div class="chips" id="triFilter" role="group" data-i18n-aria="tri_title"></div>
     <div id="triList"></div>
+    <details class="dayhist hidden"></details>
+    <details class="trihow">
+      <summary data-i18n="tri_how"></summary>
+      <p class="empty" data-i18n="tri_intro"></p>
+      <label><span data-i18n="tri_keepn"></span> <input type="number" id="triKeep" min="0" max="999"> <span data-i18n="cp_each"></span></label>
+    </details>
   </section>
 </main>
 
 <main data-tab="compost" id="main-compost" role="tabpanel" aria-labelledby="tab-triage" class="hidden">
-  <div class="seg" role="group" data-i18n-aria="tab.triage"><button data-go="triage" data-i18n="seg.advice"></button><button data-go="compost" data-i18n="tab.compost"></button></div>
+  <div class="seg" role="group" data-i18n-aria="tab.triage"><button data-go="triage" data-i18n="seg.advice"></button><button data-go="compost" data-i18n="tab.compost"></button><button data-go="clothes" data-i18n="tab.clothes"></button></div>
   <section>
     <h2><span data-i18n="cp_title"></span> <small data-i18n="cp_sub2"></small></h2>
     <div class="fert" id="fert" role="group" data-i18n-aria="cp_title">
@@ -177,14 +233,17 @@
       <button data-t="vigor"><b data-i18n="fert.vigor"></b><span data-i18n="fert.vigor_s"></span></button>
       <button data-t="maturity"><b data-i18n="fert.maturity"></b><span data-i18n="fert.maturity_s"></span></button>
     </div>
+    <div id="cpResult"></div>
+    <details id="cpOpts"><summary data-i18n="cp_opts"></summary>
     <div class="opts-row">
       <span id="cpFarmNote"></span>
       <label><span data-i18n="cp_max"></span> <input type="number" id="cpSize" min="1" max="50" value="50"> <span data-i18n="cp_items"></span></label>
       <label><span data-i18n="cp_keep"></span> <input type="number" id="cpKeep" min="0" value="0"> <span data-i18n="cp_each"></span></label>
+      <label><input type="checkbox" id="cpReserve"> <span data-i18n="cp_reserve"></span></label>
       <label><input type="checkbox" id="cpNoRare" checked> <span data-i18n="cp_norare"></span></label>
       <label><input type="checkbox" id="cpProtect" checked> <span data-i18n="cp_protect"></span></label>
     </div>
-    <div id="cpResult"></div>
+    </details>
     <p class="empty" style="font-size:13px;margin:12px 0 0" data-i18n="cp_how"></p>
   </section>
 </main>
@@ -197,7 +256,12 @@
     <a class="skiplink inline" href="#catList" id="catSkip" data-i18n="skip_results"></a>
     <p id="catTypo" class="typo hidden"></p>
     <div id="catHints" class="chips hints hidden"></div>
-    <div class="chips" id="catKinds" role="group" data-i18n-aria="cat_kind_aria"></div>
+    <div class="catkindrow"><button type="button" id="catNow" class="nowchip" aria-pressed="false"></button><div class="chips" id="catKinds" role="group" data-i18n-aria="cat_kind_aria"></div></div>
+    <button type="button" class="linkbtn hidden" id="catNowOut"></button>
+    <div id="catNowBar" class="nowbar hidden"><div id="catNowState"></div><p id="catNowNote"></p><button type="button" class="linkbtn" id="nowMore" aria-expanded="false" data-i18n="now.more"></button></div>
+    <div class="catbar">
+    <label class="catsort"><span data-i18n="sort_label"></span> <select id="catSort"><option value="" data-i18n="sort.auto"></option><option value="name" data-i18n="sort.name"></option>
+      <option value="buy" data-i18n="sort.buy"></option><option value="sell" data-i18n="sort.sell2"></option><option value="rank" data-i18n="sort.rank"></option></select></label>
     <details id="catFilters">
       <summary><span data-i18n="filters"></span> <b id="catFCount"></b></summary>
       <div class="opts-row catopts">
@@ -212,17 +276,16 @@
           <label><span data-i18n="cat_wear"></span> <select id="catWear"><option value="" data-i18n="any"></option><option value="any" data-i18n="wear.any"></option>
             <option value="twin" data-i18n="wear.twin"></option><option value="own" data-i18n="wear.own2"></option>
             <option value="none" data-i18n="wear.none"></option></select></label>
+          <label><input type="checkbox" id="catTrade"> <span data-i18n="cat_trade"></span></label>
         </span>
-        <span class="creopts chips" id="catWhen" role="group" data-i18n-aria="h.where"></span>
+        <span class="creopts" id="catWhen" role="group" data-i18n-aria="h.where"></span>
         <label><input type="checkbox" id="catCook"> <span data-i18n="cat_cook"></span></label>
-        <label><input type="checkbox" id="catTrade"> <span data-i18n="cat_trade"></span></label>
         <label><input type="checkbox" id="catMine"> <span data-i18n="cat_mine"></span></label>
-        <label><span data-i18n="sort_label"></span> <select id="catSort"><option value="" data-i18n="sort.auto"></option><option value="name" data-i18n="sort.name"></option>
-          <option value="buy" data-i18n="sort.buy"></option><option value="sell" data-i18n="sort.sell2"></option><option value="rank" data-i18n="sort.rank"></option></select></label>
       </div>
     </details>
+    </div>
     <div id="catActive" class="chips active hidden"></div>
-    <p id="catGift" class="giftline hidden" role="status"></p>
+    <p id="catGiftNote" class="giftline hidden" role="status"></p>
     <div class="catgrid" id="catList"><div class="empty" data-i18n="cat_loading"></div></div>
     <div class="more-row"><button id="catMore" class="hidden" data-i18n="show_more"></button></div>
     <button id="catTop" class="totop hidden" data-i18n-aria="to_top" data-i18n-title="to_top">↑</button>
@@ -252,6 +315,7 @@
         </div>
       </details>
       <div class="catgrid" id="asList"><div class="empty" data-i18n="cat_loading"></div></div>
+      <div class="more-row"><button id="asMore" class="hidden" data-i18n="show_more"></button></div>
     </div>
     <div id="asZonesBox" class="hidden">
       <div class="fseg" role="group" id="asZoneSeg" data-i18n-aria="ast.zone"></div>
@@ -278,7 +342,8 @@
   </section>
 </main>
 
-<main data-tab="clothes" id="main-clothes" role="tabpanel" aria-labelledby="tab-clothes" class="hidden">
+<main data-tab="clothes" id="main-clothes" role="tabpanel" aria-labelledby="tab-triage" class="hidden">
+  <div class="seg" role="group" data-i18n-aria="tab.triage"><button data-go="triage" data-i18n="seg.advice"></button><button data-go="compost" data-i18n="tab.compost"></button><button data-go="clothes" data-i18n="tab.clothes"></button></div>
   <section>
     <h2><span data-i18n="cl_title"></span> <small id="clNote"></small></h2>
     <p class="empty" style="margin:-4px 0 12px" data-i18n-html="cl_intro"></p>
@@ -369,13 +434,9 @@
 <main data-tab="gifts" id="main-gifts" role="tabpanel" aria-labelledby="tab-gifts" class="hidden">
   <section>
     <h2><span data-i18n="gp_title"></span> <small id="giftDay"></small></h2>
-    <p class="empty" style="margin:-4px 0 12px" data-i18n="gp_intro"></p>
+    <div id="giftNote"></div>
     <div class="plan" id="giftPlan"></div>
-  </section>
-  <section>
-    <h2><span data-i18n="gn_title"></span> <small data-i18n="gn_sub"></small></h2>
-    <p class="empty" style="margin:-4px 0 12px" data-i18n="gn_intro2"></p>
-    <div class="gifts" id="giftList"></div>
+    <p class="empty gfoot"><span data-i18n="gp_intro"></span> <span data-i18n="gn_intro2"></span></p>
   </section>
 </main>
 
@@ -385,9 +446,16 @@
     <div class="set-grid">
       <label for="level" data-i18n="level_label"></label><select id="level"></select><small data-i18n="level_hint"></small>
       <label for="farmLevel" data-i18n="cp_farm"></label><select id="farmLevel"></select><small data-i18n="farm_hint"></small>
+      <label for="server" data-i18n="srv_label"></label><select id="server"></select><small class="srvhint"></small>
       <label for="lang">🌐 <span data-i18n="lang_label"></span></label><select id="lang" class="langs"></select><small></small>
+      <label for="theme" data-i18n="theme_label"></label><select id="theme"><option value="" data-i18n="theme.auto"></option><option value="light" data-i18n="theme.light"></option><option value="dark" data-i18n="theme.dark"></option></select><small></small>
       <label for="updCheck" data-i18n="upd_label"></label><label class="chk"><input type="checkbox" id="updCheck"> <span data-i18n="upd_check"></span></label><small><span id="updState"></span> <span data-i18n="upd_hint"></span></small>
+      <label for="netPrices" data-i18n="live_label"></label><label class="chk"><input type="checkbox" id="netPrices"> <span data-i18n="live_check"></span></label><small data-i18n="live_hint"></small>
     </div>
+  </section>
+  <section>
+    <h2 data-i18n="ph_title"></h2>
+    <div id="phone"></div>
   </section>
   <section>
     <h2 data-i18n="nb_title"></h2>
@@ -395,17 +463,26 @@
     <div class="nbrs" id="nbrs"></div>
   </section>
   <section>
+    <h2 id="taughtH" tabindex="-1" data-i18n="taught_title"></h2>
+    <p class="empty" data-i18n="taught_note"></p>
+    <div id="taught" class="taughtlist"></div>
+  </section>
+  <section>
     <h2 data-i18n="set_data"></h2>
     <p class="empty" data-i18n="saved_note2"></p>
+    <div class="opts-row"><button id="bkSave" data-i18n="bk_save"></button><button id="bkLoad" data-i18n="bk_load"></button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+    <p class="empty"><small data-i18n="bk_hint"></small></p>
     <div class="opts-row"><button id="reset2" class="danger" data-i18n="reset"></button><button id="clearHist"></button><button id="setupAgain" data-i18n="setup_again"></button></div>
   </section>
 </main>
+</div>
 
 <datalist id="allnames"></datalist>
-<div id="toast" class="hidden" role="status"><span class="msg"></span><span class="tbtns"></span></div>
+<div id="toast" class="hidden" role="status"><span class="msg"></span><span class="tbtns"></span><button type="button" class="tx" data-i18n-aria="close" onclick="this.parentElement.classList.add('hidden')">×</button></div>
 <dialog id="dlg" aria-labelledby="dlgTitle"><div class="dlg" id="dlgBody"></div></dialog>
 <dialog id="qdlg" aria-labelledby="qdlgT"><form method="dialog" class="qform">
   <div class="qhead" id="qdlgT"></div>
+  <button type="button" class="linkbtn" id="qdlgItem" data-i18n="item_about"></button>
   <label><input type="number" id="qdlgN" min="0" data-i18n-aria="qty_aria"> <span data-i18n="pcs"></span></label>
   <p class="empty" data-i18n="inv_hint"></p>
   <div class="qbtns"><button value="save" class="primary" data-i18n="save"></button> <button value="cancel" formnovalidate data-i18n="cancel"></button></div>
@@ -413,11 +490,15 @@
 
 <script src="/static/js/search.js"></script>
 <script src="/static/js/app.js"></script>
+<script src="/static/js/shots.js"></script>
 <script src="/static/js/tabs.js"></script>
 <script src="/static/js/catalog.js"></script>
 <script src="/static/js/flowers.js"></script>
 <script src="/static/js/crops.js"></script>
 <script src="/static/js/astro.js"></script>
-<script>boot();</script>
+<script src="/static/js/today.js"></script>
+<script src="/static/js/backup.js"></script>
+<script src="/static/js/net.js"></script>
+<script>boot(); bkAfter();</script>
 </body>
 </html>

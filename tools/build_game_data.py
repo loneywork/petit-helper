@@ -10,9 +10,11 @@
   catalog/catalog.json                   — каталог всех живых предметов (build_catalog.py)
   flowers/flowers.json                   — цветы, скрещивание и мутации урожая (build_flowers.py)
   i18n/<lang>.json                       — названия и тексты игры на 15 языках (build_i18n.py)
+  effects/effects.json                   — эффекты блюд: описание, длительность, для чего (build_effects.py)
   icons/<id>.png                         — иконки новых id (icons.py, build_catalog.py)
-Выход (--out, по умолчанию data/game): items, recipes, compost, gifts, prices, diy_uses, tags_ru, catalog, flowers, meta .json,
-i18n/<lang>.json и icons/<id>.png. Иконки из --prev (по умолчанию data/game/icons) переносятся как есть.
+  npc/<id>.png                           — портреты соседей (icons.py)
+Выход (--out, по умолчанию data/game): items, recipes, compost, gifts, prices, diy_uses, tags_ru, catalog, flowers, effects, events, meta .json,
+i18n/<lang>.json, icons/<id>.png и npc/<id>.png. Иконки и портреты из --prev (по умолчанию data/game) переносятся как есть.
 """
 import argparse
 import json
@@ -137,13 +139,17 @@ def main():
     if a.out.resolve() != a.prev.resolve() and (a.prev / "icons").exists():
         shutil.copytree(a.prev / "icons", icons, dirs_exist_ok=True)
     icons.mkdir(parents=True, exist_ok=True)
+    for src in (a.prev / "npc", BUILD / "npc"):
+        if src.exists() and src.resolve() != (a.out / "npc").resolve():
+            shutil.copytree(src, a.out / "npc", dirs_exist_ok=True)
     # одежда пока собирается отдельно (tools/import_clothing.py) — переносим из прежнего data/game
     if a.out.resolve() != a.prev.resolve() and (a.prev / "clothing.json").exists():
         shutil.copyfile(a.prev / "clothing.json", a.out / "clothing.json")
     items = build_items(icons)
     recipes = build_recipes(items)
     write(a.out / "tags_ru.json", build_tag_names())
-    for stage, f in (("compost", "compost.json"), ("gifts", "gifts.json"), ("prices", "prices.json"), ("flowers", "flowers.json")):
+    for stage, f in (("compost", "compost.json"), ("gifts", "gifts.json"), ("prices", "prices.json"), ("flowers", "flowers.json"),
+                     ("effects", "effects.json"), ("events", "events.json")):
         shutil.copyfile(BUILD / stage / f, a.out / f)
     write(a.out / "diy_uses.json", build_diy_uses())
     write(a.out / "items.json", items)

@@ -52,63 +52,77 @@ def weights(N, P, K):
     return {b: v / s for b, v in w.items()}
 
 
-def plan(inv, target, size=50, keep=0, no_rare=True, protected=(), level=6):
-    pool = {}
+RESERVE_COST = 1000  # «цена» единицы из запаса для мастерской: берём её, только если без неё мешков выйдет меньше
+
+
+def plan(inv, target, size=50, keep=0, no_rare=True, protected=(), level=6, price=lambda n: 0, reserve=lambda n: 0):
+    """Партия с наибольшим числом нужных мешков, а при равенстве самая дешёвая (price — цена продажи предмета).
+    reserve(n) — сколько штук n беречь для мастерской: они идут в партию последними."""
+    pool = {}  # (имя, из запаса?) -> (сколько, материал, цена с надбавкой за запас)
     for name, cnt in inv.items():
         m = material(name)
-        if not m or name in protected or (no_rare and m["tier"] >= 2):
+        if not m or name in protected or (no_rare and m["tier"] >= 2) or cnt - keep <= 0:
             continue
-        if cnt - keep > 0:
-            pool[name] = (cnt - keep, m)
-    picks, tot = {}, {"n": 0.0, "p": 0.0, "k": 0.0, "score": 0.0}
-
-    def count():
-        return sum(picks.values())
-
-    def add(name, n=1):
-        free, m = pool[name]
-        n = min(n, free - picks.get(name, 0), size - count())
-        if n <= 0:
-            return 0
-        picks[name] = picks.get(name, 0) + n
-        for key in tot:
-            tot[key] += m[key] * n
-        return n
-
-    def allowed(m):
-        """Не ломаем условия бонуса цели."""
-        if target == "maturity":
-            return tot["n"] + m["n"] < 8
-        if target == "yield":
-            return m["k"] == 0 or tot["k"] + m["k"] < 2
-        return True
-
-    def fill(cond, key, value_key):
-        for name, (free, m) in sorted(pool.items(), key=lambda t: (-t[1][1][value_key], -t[1][0])):
-            while not cond() and m[value_key] > 0 and allowed(m) and add(name):
-                pass
-            if cond():
-                return True
-        return cond()
-
-    ok = True
-    if target in ("vigor", "maturity"):
-        ok &= fill(lambda: tot["k"] >= 2, "k", "k")
-        if target == "vigor":
-            ok &= fill(lambda: tot["n"] >= 8, "n", "n")
-        else:
-            ok &= fill(lambda: tot["p"] >= 6, "p", "p")
+        spare = max(0, cnt - max(keep, reserve(name)))
+        for held, n in ((False, spare), (True, cnt - keep - spare)):
+            if n:
+                pool[name, held] = (n, m, price(name) + RESERVE_COST * held)
     goal = tiers(level)["score_to_bags"][-1]["score_min"]
-    # добираем «вес» партии до потолка мешков: сначала самые весомые и многочисленные из разрешённых
-    for name, (free, m) in sorted(pool.items(), key=lambda t: (-t[1][1]["score"], -t[1][0])):
-        while tot["score"] < goal and count() < size and allowed(m) and add(name):
-            pass
+
+    def attempt(order):
+        """Жадный набор; order(цена, очки, сколько есть) — ключ сортировки предметов."""
+        picks, tot = {}, {"n": 0.0, "p": 0.0, "k": 0.0, "score": 0.0}
+
+        def count():
+            return sum(picks.values())
+
+        def add(key):
+            free, m, _ = pool[key]
+            if picks.get(key, 0) >= free or count() >= size:
+                return False
+            picks[key] = picks.get(key, 0) + 1
+            for x in tot:
+                tot[x] += m[x]
+            return True
+
+        def allowed(m):
+            """Не ломаем условия бонуса цели."""
+            if target == "maturity":
+                return tot["n"] + m["n"] < 8
+            if target == "yield":
+                return m["k"] == 0 or tot["k"] + m["k"] < 2
+            return True
+
+        def fill(value_key, need):
+            for key, (free, m, cost) in sorted(((k, v) for k, v in pool.items() if v[1][value_key] > 0),
+                                               key=lambda t: order(t[1][2], t[1][1][value_key], t[1][0])):
+                while tot[value_key] < need and allowed(m) and add(key):
+                    pass
+            return tot[value_key] >= need
+
+        ok = True
+        if target in ("vigor", "maturity"):
+            ok &= fill("k", 2)
+            ok &= fill("n", 8) if target == "vigor" else fill("p", 6)
+        fill("score", goal)  # добираем «вес» партии до потолка мешков
+        cost = sum(pool[k][2] * n for k, n in picks.items())
+        bags = bags_for(tot["score"], level)[0]
+        return (bags * weights(tot["n"], tot["p"], tot["k"])[target], bags, -cost, -count()), picks, tot, ok
+
+    # чем больше mu, тем важнее уложиться в число предметов, а не в цену; последний порядок — самые весомые вперёд
+    orders = [lambda c, v, f, mu=mu: ((c + mu) / v, -f) for mu in (0, 1, 2, 4, 8, 16, 32, 64, 256, 1024, 8192)]
+    orders.append(lambda c, v, f: (-v, -f))
+    _, by_key, tot, ok = max((attempt(o) for o in orders), key=lambda r: r[0])
+    picks = {}
+    for (name, _), n in by_key.items():
+        picks[name] = picks.get(name, 0) + n
+    mats = {name: m for (name, _), (_, m, _) in pool.items()}
     bags, minutes = bags_for(tot["score"], level)
     share = weights(tot["n"], tot["p"], tot["k"])
     return {
-        "picks": [{"name": n, "count": c, **pool[n][1]} for n, c in sorted(picks.items(), key=lambda t: -t[1])],
-        "count": count(), "totals": {"vigor": tot["n"], "maturity": tot["p"], "yield": tot["k"]},
+        "picks": [{"name": n, "count": c, **mats[n]} for n, c in sorted(picks.items(), key=lambda t: -t[1])],
+        "count": sum(picks.values()), "value": sum(price(n) * c for n, c in picks.items()), "totals": {"vigor": tot["n"], "maturity": tot["p"], "yield": tot["k"]},
         "score": tot["score"], "score_goal": goal, "bags": bags, "minutes": minutes, "cap": tiers(level)["cap"],
         "shares": {b: round(100 * v) for b, v in share.items()}, "expected": round(bags * share[target]),
-        "bonus_ok": ok, "available": sum(f for f, _ in pool.values()),
+        "bonus_ok": ok, "available": sum(v[0] for v in pool.values()),
     }

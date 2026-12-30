@@ -1,0 +1,402 @@
+{
+ "meta": {
+  "version": "6985807-d1911420-r1882322"
+ },
+ "effects": {
+  "Mighty Strike I": {
+   "id": 1000001,
+   "for": "fell",
+   "uses": 6,
+   "desc": {
+    "en": "Gain increased Strength after eating. A single strike while chopping wood or mining makes the current tree or ore deposit drop all available resources at once.\nEffective for 6 uses.",
+    "ru": "После употребления увеличивает силу. За один удар при рубке дерева или добыче руды доступные ресурсы мгновенно выпадают в полном объёме. Действует в течение 6 ударов.",
+    "chs": "食用后增强了力量。单次伐木或挖矿，即可使当前树木或矿石立即掉落全部产物。\n6次内有效。",
+    "cht": "食用後增強了力量。單次伐木或挖礦，即可使目前樹木或礦石立即掉落全部產物。\n6次內有效。",
+    "jp": "食べると力が強くなる。1回の伐採または採掘で、木や鉱石からすべての素材が一度にドロップする。\n6回まで有効。",
+    "kr": "먹으면 힘이 세진다. 단 한 번의 벌목이나 채광으로 모든 채집물이 즉시 떨어진다\n(6회까지 적용)",
+    "de": "Erhöht nach dem Verzehr die Stärke. Einmaliges Holzfällen oder Abbauen lässt den aktuellen Baum bzw. das Erz sofort alle Ressourcen freigeben.\nWirkt für 6 Anwendungen.",
+    "fr": "À consommer pour augmenter la force. D'un seul coup de hache ou de pioche, l'arbre ou le filon ciblé libère instantanément toutes ses ressources. Valable 6 fois.",
+    "es": "Cómelo para aumentar la fuerza. Talar o extraer minerales una sola vez hace que el árbol o la mena suelten al instante todos sus recursos.\nVálido para 6 usos.",
+    "pt": "Coma para ganhar mais força. Ao cortar árvores ou minerar, um único golpe tira todos os recursos disponíveis da árvore ou na mina.\nVale por 6 usos.",
+    "it": "Dopo il consumo, la forza viene potenziata. Con un singolo colpo di ascia o di piccone, l'albero o il giacimento di minerali attuale rilascerà immediatamente tutti i prodotti.\nEffetto valido per 6 utilizzi.",
+    "id": "Setelah dikonsumsi, kekuatan meningkat. Saat menebang pohon atau menambang, semua hasil dari pohon atau bijih tersebut langsung berjatuhan sekaligus.\nBerlaku hingga 6 kali.",
+    "th": "กินแล้วจะช่วยเสริมพละกำลัง การตัดไม้หรือขุดแร่เพียงหนึ่งครั้ง จะทำให้ต้นไม้หรือแร่ ดรอปผลผลิตทั้งหมดทันที โดยจะมีผล 6 ครั้ง",
+    "tr": "Yedikten sonra Gücün artar. Ağaç keserken ya da maden çıkarırken tek vuruşta ağaçtaki veya cevher yatağındaki tüm kaynakları elde edersin.\n6 defa kullanabilirsin.",
+    "vi": "Sau khi ăn, sức mạnh được tăng cường. Mỗi một lần đốn cây hoặc khai thác mỏ, sẽ khiến cây hoặc quặng hiện tại rơi ra toàn bộ sản vật.\nCó hiệu lực trong 6 lần."
+   }
+  },
+  "Mighty Strike II": {
+   "id": 1000002,
+   "for": "fell",
+   "uses": 9,
+   "desc": {
+    "en": "Gain increased Strength after eating. A single strike while chopping wood or mining makes the current tree or ore deposit drop all available resources at once.\nEffective for 9 uses.",
+    "ru": "После употребления увеличивает силу. За один удар при рубке дерева или добыче руды доступные ресурсы мгновенно выпадают в полном объёме. Действует в течение 9 ударов.",
+    "chs": "食用后增强了力量。单次伐木或挖矿，即可使当前树木或矿石立即掉落全部产物。\n9次内有效。",
+    "cht": "食用後增強了力量。單次伐木或挖礦，即可使目前樹木或礦石立即掉落全部產物。\n9次內有效。",
+    "jp": "食べると力が強くなる。1回の伐採または採掘で、木や鉱石からすべての素材が一度にドロップする。\n9回まで有効。",
+    "kr": "먹으면 힘이 세진다. 단 한 번의 벌목이나 채광으로 모든 채집물이 즉시 떨어진다\n(9회까지 적용)",
+    "de": "Erhöht nach dem Verzehr die Stärke. Einmaliges Holzfällen oder Abbauen lässt den aktuellen Baum bzw. das Erz sofort alle Ressourcen freigeben.\nWirkt für 9 Anwendungen.",
+    "fr": "À consommer pour augmenter la force. D'un seul coup de hache ou de pioche, l'arbre ou le filon ciblé libère instantanément toutes ses ressources. Valable 9 fois.",
+    "es": "Cómelo para aumentar la fuerza. Talar o extraer minerales una sola vez hace que el árbol o la mena suelten al instante todos sus recursos.\nVálido para 9 usos.",
+    "pt": "Coma para ganhar mais força. Ao cortar árvores ou minerar, um único golpe tira todos os recursos disponíveis da árvore ou na mina.\nVale por 9 usos.",
+    "it": "Dopo il consumo, la forza viene potenziata. Con un singolo colpo di ascia o di piccone, l'albero o il giacimento di minerali attuale rilascerà immediatamente tutti i prodotti.\nEffetto valido per 9 utilizzi.",
+    "id": "Setelah dikonsumsi, kekuatan meningkat. Saat menebang pohon atau menambang, semua hasil dari pohon atau bijih tersebut langsung berjatuhan sekaligus.\nBerlaku hingga 9 kali.",
+    "th": "กินแล้วจะช่วยเสริมพละกำลัง การตัดไม้หรือขุดแร่เพียงหนึ่งครั้ง จะทำให้ต้นไม้หรือแร่ ดรอปผลผลิตทั้งหมดทันที โดยจะมีผล 9 ครั้ง",
+    "tr": "Yedikten sonra Gücün artar. Ağaç keserken ya da maden çıkarırken tek vuruşta ağaçtaki veya cevher yatağındaki tüm kaynakları elde edersin.\n9 defa kullanabilirsin.",
+    "vi": "Sau khi ăn, sức mạnh được tăng cường. Mỗi một lần đốn cây hoặc khai thác mỏ, sẽ khiến cây hoặc quặng hiện tại rơi ra toàn bộ sản vật.\nCó hiệu lực trong 9 lần."
+   }
+  },
+  "Mighty Strike III": {
+   "id": 1000003,
+   "for": "fell",
+   "uses": 15,
+   "desc": {
+    "en": "Gain increased Strength after eating. A single strike while chopping wood or mining makes the current tree or ore deposit drop all available resources at once.\nEffective for 15 uses.",
+    "ru": "После употребления увеличивает силу. За один удар при рубке дерева или добыче руды доступные ресурсы мгновенно выпадают в полном объёме. Действует в течение 15 ударов.",
+    "chs": "食用后增强了力量。单次伐木或挖矿，即可使当前树木或矿石立即掉落全部产物。\n15次内有效。",
+    "cht": "食用後增強了力量。單次伐木或挖礦，即可使目前樹木或礦石立即掉落全部產物。\n15次內有效。",
+    "jp": "食べると力が強くなる。1回の伐採または採掘で、木や鉱石からすべての素材が一度にドロップする。\n15回まで有効。",
+    "kr": "먹으면 힘이 세진다. 단 한 번의 벌목이나 채광으로 모든 채집물이 즉시 떨어진다\n(15회까지 적용)",
+    "de": "Erhöht nach dem Verzehr die Stärke. Einmaliges Holzfällen oder Abbauen lässt den aktuellen Baum bzw. das Erz sofort alle Ressourcen freigeben.\nWirkt für 15 Anwendungen.",
+    "fr": "À consommer pour augmenter la force. D'un seul coup de hache ou de pioche, l'arbre ou le filon ciblé libère instantanément toutes ses ressources. Valable 15 fois.",
+    "es": "Cómelo para aumentar la fuerza. Talar o extraer minerales una sola vez hace que el árbol o la mena suelten al instante todos sus recursos.\nVálido para 15 usos.",
+    "pt": "Coma para ganhar mais força. Ao cortar árvores ou minerar, um único golpe tira todos os recursos disponíveis da árvore ou na mina.\nVale por 15 usos.",
+    "it": "Dopo il consumo, la forza viene potenziata. Con un singolo colpo di ascia o di piccone, l'albero o il giacimento di minerali attuale rilascerà immediatamente tutti i prodotti.\nEffetto valido per 15 utilizzi.",
+    "id": "Setelah dikonsumsi, kekuatan meningkat. Saat menebang pohon atau menambang, semua hasil dari pohon atau bijih tersebut langsung berjatuhan sekaligus.\nBerlaku hingga 15 kali.",
+    "th": "กินแล้วจะช่วยเสริมพละกำลัง การตัดไม้หรือขุดแร่เพียงหนึ่งครั้ง จะทำให้ต้นไม้หรือแร่ ดรอปผลผลิตทั้งหมดทันที โดยจะมีผล 15 ครั้ง",
+    "tr": "Yedikten sonra Gücün artar. Ağaç keserken ya da maden çıkarırken tek vuruşta ağaçtaki veya cevher yatağındaki tüm kaynakları elde edersin.\n15 defa kullanabilirsin.",
+    "vi": "Sau khi ăn, sức mạnh được tăng cường. Mỗi một lần đốn cây hoặc khai thác mỏ, sẽ khiến cây hoặc quặng hiện tại rơi ra toàn bộ sản vật.\nCó hiệu lực trong 15 lần."
+   }
+  },
+  "Power Spread I": {
+   "id": 1000201,
+   "for": "water",
+   "uses": 4,
+   "desc": {
+    "en": "Gain increased Strength after eating. Watering or fertilizing once can cover up to 12 nearby plots.\nEffective for 4 uses.",
+    "ru": "После употребления увеличивает силу. Одного полива или внесения удобрений достаточно, чтобы охватить до 12 ближайших грядок.\nЭффект можно применить 4 раза.",
+    "chs": "食用后增强了力量。单次浇水或施肥，最多可覆盖附近12块田地。\n4次内有效。",
+    "cht": "食用後增強了力量。單次澆水或施肥，最多可覆蓋附近12塊田地。\n4次內有效。",
+    "jp": "食べると力が強くなる。1回の水やりや肥料やりで、最大で周囲12マスの畑をカバーできる。\n4回まで有効。",
+    "kr": "먹으면 힘이 세진다. 한 번 물을 주거나 비료를 주면, 주변 밭의 최대 12칸까지 적용된다\n(4회까지 적용)",
+    "de": "Erhöht nach dem Verzehr die Stärke. Einmaliges Gießen oder Düngen deckt bis zu 12 umliegende Felder ab.\nWirkt für 4 Anwendungen.",
+    "fr": "Augmente la force après ingestion. Un seul arrosage ou ajout d'engrais suffit pour couvrir jusqu'à 12 parcelles voisines.\nEfficace pour 4 utilisations.",
+    "es": "Cómelo para aumentar la fuerza. Con regar o fertilizar una vez, el efecto llega a 12 campos de cultivo cercanos.\nVálido para 4 usos.",
+    "pt": "Consuma para ganhar mais força. Você pode regar ou fertilizar até 12 campos de cultivo próximos de uma vez.\nVálido por 4 usos.",
+    "it": "Dopo il consumo, la forza viene potenziata. Una singola irrigazione o fertilizzazione può coprire fino a 12 campi vicini.\nL'effetto dura per 4 utilizzi.",
+    "id": "Meningkatkan kekuatan setelah dikonsumsi. Menyiram atau memberi pupuk dapat menjangkau hingga 12 petak lahan di sekitar. Berlaku hingga 4 kali.",
+    "th": "กินแล้วจะช่วยเสริมพละกำลัง การรดน้ำหรือใส่ปุ๋ยหนึ่งครั้ง จะครอบคลุมแปลงที่ใกล้เคียงสูงสุด 12 แปลง โดยจะมีผลภายใน 4 ครั้ง",
+    "tr": "Yedikten sonra Gücün artar. Tek seferde en fazla 12 ekim alanını sulayabilir veya gübreleyebilirsin.\n4 defa kullanabilirsin.",
+    "vi": "Sau khi dùng, sức mạnh sẽ được tăng cường. Mỗi một lần tưới nước hoặc bón phân có thể bao phủ tối đa 12 ô đất gần đó.\nHiệu lực trong 4 lần."
+   }
+  },
+  "Power Spread II": {
+   "id": 1000202,
+   "for": "water",
+   "uses": 8,
+   "desc": {
+    "en": "Gain increased Strength after eating. Watering or fertilizing once can cover up to 12 nearby plots.\nEffective for 8 uses.",
+    "ru": "После употребления увеличивает силу. Одного полива или внесения удобрений достаточно, чтобы охватить до 12 ближайших грядок.\nЭффект можно применить 8 раз.",
+    "chs": "食用后增强了力量。单次浇水或施肥，最多可覆盖附近12块田地。\n8次内有效。",
+    "cht": "食用後增強了力量。單次澆水或施肥，最多可覆蓋附近12塊田地。\n8次內有效。",
+    "jp": "食べると力が強くなる。1回の水やりや肥料やりで、最大で周囲12マスの畑をカバーできる。\n8回まで有効。",
+    "kr": "먹으면 힘이 세진다. 한 번 물을 주거나 비료를 주면 주변 밭의 최대 12칸까지 적용된다\n(8회까지 적용)",
+    "de": "Erhöht nach dem Verzehr die Stärke. Einmaliges Gießen oder Düngen deckt bis zu 12 umliegende Felder ab.\nWirkt für 8 Anwendungen.",
+    "fr": "Augmente la force après ingestion. Un seul arrosage ou ajout d'engrais suffit pour couvrir jusqu'à 12 parcelles voisines.\nEfficace pour 8 utilisations.",
+    "es": "Cómelo para aumentar la fuerza. Con regar o fertilizar una vez, el efecto llega a 12 campos de cultivo cercanos.\nVálido para 8 usos.",
+    "pt": "Consuma para ganhar mais força. Você pode regar ou fertilizar até 12 campos de cultivo próximos de uma vez.\nVálido por 8 usos.",
+    "it": "Dopo il consumo, la forza viene potenziata. Una singola irrigazione o fertilizzazione può coprire fino a 12 campi vicini.\nL'effetto dura per 8 utilizzi.",
+    "id": "Meningkatkan kekuatan setelah dikonsumsi. Menyiram atau memberi pupuk dapat menjangkau hingga 12 petak lahan di sekitar. Berlaku hingga 8 kali.",
+    "th": "กินแล้วจะช่วยเสริมพละกำลัง การรดน้ำหรือใส่ปุ๋ยหนึ่งครั้ง จะครอบคลุมแปลงที่ใกล้เคียงสูงสุด 12 แปลง โดยจะมีผลภายใน 8 ครั้ง",
+    "tr": "Yedikten sonra Gücün artar. Tek seferde en fazla 12 ekim alanını sulayabilir veya gübreleyebilirsin.\n8 defa kullanabilirsin.",
+    "vi": "Sau khi dùng, sức mạnh sẽ được tăng cường. Mỗi một lần tưới nước hoặc bón phân có thể bao phủ tối đa 12 ô đất gần đó.\nHiệu lực trong 8 lần."
+   }
+  },
+  "Power Spread III": {
+   "id": 1000203,
+   "for": "water",
+   "uses": 10,
+   "desc": {
+    "en": "Gain increased Strength after eating. Watering or fertilizing once can cover up to 12 nearby plots.\nEffective for 10 uses.",
+    "ru": "После употребления увеличивает силу. Одного полива или внесения удобрений достаточно, чтобы охватить до 12 ближайших грядок.\nЭффект можно применить 10 раз.",
+    "chs": "食用后增强了力量。单次浇水或施肥，最多可覆盖附近12块田地。\n10次内有效。",
+    "cht": "食用後增強了力量。單次澆水或施肥，最多可覆蓋附近12塊田地。\n10次內有效。",
+    "jp": "食べると力が強くなる。1回の水やりや肥料やりで、最大で周囲12マスの畑をカバーできる。\n10回まで有効。",
+    "kr": "먹으면 힘이 세진다. 한 번 물을 주거나 비료를 주면 주변 밭의 최대 12칸까지 적용된다\n(10회까지 적용)",
+    "de": "Erhöht nach dem Verzehr die Stärke. Einmaliges Gießen oder Düngen deckt bis zu 12 umliegende Felder ab.\nWirkt für 10 Anwendungen.",
+    "fr": "Augmente la force après ingestion. Un seul arrosage ou ajout d'engrais suffit pour couvrir jusqu'à 12 parcelles voisines.\nEfficace pour 10 utilisations.",
+    "es": "Cómelo para aumentar la fuerza. Con regar o fertilizar una vez, el efecto llega a 12 campos de cultivo cercanos.\nVálido para 10 usos.",
+    "pt": "Consuma para ganhar mais força. Você pode regar ou fertilizar até 12 campos de cultivo próximos de uma vez.\nVálido por 10 usos.",
+    "it": "Dopo il consumo, la forza viene potenziata. Una singola irrigazione o fertilizzazione può coprire fino a 12 campi vicini.\nL'effetto dura per 10 utilizzi.",
+    "id": "Meningkatkan kekuatan setelah dikonsumsi. Menyiram atau memberi pupuk dapat menjangkau hingga 12 petak lahan di sekitar. Berlaku hingga 10 kali.",
+    "th": "กินแล้วจะช่วยเสริมพละกำลัง การรดน้ำหรือใส่ปุ๋ยหนึ่งครั้ง จะครอบคลุมแปลงที่ใกล้เคียงสูงสุด 12 แปลง โดยจะมีผลภายใน 10 ครั้ง",
+    "tr": "Yedikten sonra Gücün artar. Tek seferde en fazla 12 ekim alanını sulayabilir veya gübreleyebilirsin.\n10 defa kullanabilirsin.",
+    "vi": "Sau khi dùng, sức mạnh sẽ được tăng cường. Mỗi một lần tưới nước hoặc bón phân có thể bao phủ tối đa 12 ô đất gần đó.\nHiệu lực trong 10 lần."
+   }
+  },
+  "Quick Tilling I": {
+   "id": 1000301,
+   "for": "dig",
+   "secs": 40,
+   "desc": {
+    "en": "Gain increased Strength after eating. Till soil and transplant plants faster.\nDuration: 40s.",
+    "ru": "После употребления увеличивает силу. Повышает скорость вспахивания грядок и пересадки растений. Эффект действует 40 сек.",
+    "chs": "食用后增强了力量。开垦田地或移植时的速度提升。\n生效时长：40秒。",
+    "cht": "食用後增強了力量。開墾田地或移植時的速度提升。\n生效時長：40秒。",
+    "jp": "食べると力が強くなる。畑を耕すときや植え替えをするときのスピードが上がる。\n効果時間：40秒。",
+    "kr": "먹으면 힘이 세진다. 밭을 일구거나 옮겨 심는 속도가 빨라진다\n(지속 시간: 40초)",
+    "de": "Erhöht nach dem Verzehr die Stärke. Damit wird die Geschwindigkeit beim Umgraben von Feldern sowie beim Umpflanzen erhöht.\nWirkungsdauer: 40 Sekunden.",
+    "fr": "À consommer pour augmenter la force. Accélère les opérations de labourage et de transplantation. Durée : 40 s.",
+    "es": "Cómelo para aumentar la fuerza. Acelera el proceso de remover la tierra y trasplantar.\nDuración: 40 s.",
+    "pt": "Coma para ganhar mais força. Prepare o solo e transplante plantas mais rapidamente.\nVale por 40s.",
+    "it": "Dopo il consumo, la forza viene potenziata. Puoi lavorare il terreno e trapiantare le piante più velocemente.\nDurata dell'effetto: 40 secondi.",
+    "id": "Meningkatkan kekuatan setelah dikonsumsi. Kecepatan membajak lahan atau cangkok meningkat.\nDurasi efek: 40 detik.",
+    "th": "กินแล้วจะช่วยเสริมพละกำลัง อีกทั้งจะช่วยเพิ่มความเร็ว ในการพรวนดินหรือย้ายต้นพืช ระยะเวลาแสดงผล: 40 วินาที",
+    "tr": "Yedikten sonra Gücün artar. Daha hızlı tarla sürebilir ve bitki taşıyabilirsin.\nSüresi: 40sn.",
+    "vi": "Sau khi ăn, sức mạnh được tăng cường. Tốc độ khai khẩn đất hoặc di chuyển cây trồng được tăng lên.\nThời gian hiệu lực: 40 giây."
+   }
+  },
+  "Quick Tilling II": {
+   "id": 1000302,
+   "for": "dig",
+   "secs": 70,
+   "desc": {
+    "en": "Gain increased Strength after eating. Till soil and transplant plants faster.\nDuration: 70s.",
+    "ru": "После употребления увеличивает силу. Повышает скорость вспахивания грядок и пересадки растений. Эффект действует 70 сек.",
+    "chs": "食用后增强了力量。开垦田地或移植时的速度提升。\n生效时长：70秒。",
+    "cht": "食用後增強了力量。開墾田地或移植時的速度提升。\n生效時長：70秒。",
+    "jp": "食べると力が強くなる。畑を耕すときや植え替えをするときのスピードが上がる。\n効果時間：70秒。",
+    "kr": "먹으면 힘이 세진다. 밭을 일구거나 옮겨 심는 속도가 빨라진다\n(지속 시간: 70초)",
+    "de": "Erhöht nach dem Verzehr die Stärke. Damit wird die Geschwindigkeit beim Umgraben von Feldern sowie beim Umpflanzen erhöht.\nWirkungsdauer: 70 Sekunden.",
+    "fr": "À consommer pour augmenter la force. Accélère les opérations de labourage et de transplantation. Durée : 70 s.",
+    "es": "Cómelo para aumentar la fuerza. Acelera el proceso de remover la tierra y trasplantar.\nDuración: 70 s.",
+    "pt": "Coma para ganhar mais força. Prepare o solo e transplante plantas mais rapidamente.\nVale por 70s.",
+    "it": "Dopo il consumo, la forza viene potenziata. Puoi lavorare il terreno e trapiantare le piante più velocemente.\nDurata dell'effetto: 70 secondi.",
+    "id": "Meningkatkan kekuatan setelah dikonsumsi. Kecepatan membajak lahan atau cangkok meningkat.\nDurasi efek: 70 detik.",
+    "th": "กินแล้วจะช่วยเสริมพละกำลัง อีกทั้งจะช่วยเพิ่มความเร็ว ในการพรวนดินหรือย้ายต้นพืช ระยะเวลาแสดงผล: 70 วินาที",
+    "tr": "Yedikten sonra Gücün artar. Daha hızlı tarla sürebilir ve bitki taşıyabilirsin.\nSüresi: 70sn.",
+    "vi": "Sau khi ăn, sức mạnh được tăng cường. Tốc độ khai khẩn đất hoặc di chuyển cây trồng được tăng lên.\nThời gian hiệu lực: 70 giây."
+   }
+  },
+  "Quick Tilling III": {
+   "id": 1000303,
+   "for": "dig",
+   "secs": 100,
+   "desc": {
+    "en": "Gain increased Strength after eating. Till soil and transplant plants faster.\nDuration: 100s.",
+    "ru": "После употребления увеличивает силу. Повышает скорость вспахивания грядок и пересадки растений. Эффект действует 100 сек.",
+    "chs": "食用后增强了力量。开垦田地或移植时的速度提升。\n生效时长：100秒。",
+    "cht": "食用後增強了力量。開墾田地或移植時的速度提升。\n生效時長：100秒。",
+    "jp": "食べると力が強くなる。畑を耕すときや植え替えをするときのスピードが上がる。\n効果時間：100秒。",
+    "kr": "먹으면 힘이 세진다. 밭을 일구거나 옮겨 심는 속도가 빨라진다\n(지속 시간: 100초)",
+    "de": "Erhöht nach dem Verzehr die Stärke. Damit wird die Geschwindigkeit beim Umgraben von Feldern sowie beim Umpflanzen erhöht.\nWirkungsdauer: 100 Sekunden.",
+    "fr": "À consommer pour augmenter la force. Accélère les opérations de labourage et de transplantation. Durée : 100 s.",
+    "es": "Cómelo para aumentar la fuerza. Acelera el proceso de remover la tierra y trasplantar.\nDuración: 100 s.",
+    "pt": "Coma para ganhar mais força. Prepare o solo e transplante plantas mais rapidamente.\nVale por 100s.",
+    "it": "Dopo il consumo, la forza viene potenziata. Puoi lavorare il terreno e trapiantare le piante più velocemente.\nDurata dell'effetto: 100 secondi.",
+    "id": "Meningkatkan kekuatan setelah dikonsumsi. Kecepatan membajak lahan atau cangkok meningkat.\nDurasi efek: 100 detik.",
+    "th": "กินแล้วจะช่วยเสริมพละกำลัง อีกทั้งจะช่วยเพิ่มความเร็ว ในการพรวนดินหรือย้ายต้นพืช ระยะเวลาแสดงผล: 100 วินาที",
+    "tr": "Yedikten sonra Gücün artar. Daha hızlı tarla sürebilir ve bitki taşıyabilirsin.\nSüresi: 100sn.",
+    "vi": "Sau khi ăn, sức mạnh được tăng cường. Tốc độ khai khẩn đất hoặc di chuyển cây trồng được tăng lên.\nThời gian hiệu lực: 100 giây."
+   }
+  },
+  "Lightfoot I": {
+   "id": 1000401,
+   "for": "sneak",
+   "secs": 25,
+   "desc": {
+    "en": "Feel light on your feet after eating. Sneak around more easily without startling creatures, making beachcombing and bug catching a breeze.\nDuration: 25s.",
+    "ru": "После употребления тело становится лёгким, что позволяет незаметно подкрадываться к разным существам. Пляжная охота и ловля насекомых становятся проще. Эффект действует 25 сек.",
+    "chs": "食用后身体变得轻盈。更容易潜行，不易惊动生物，赶海和捕虫变得更容易。\n生效时长：25秒。",
+    "cht": "食用後身體變得輕盈。更容易潛行，不易驚動生物，拾潮和捕蟲變得更容易。\n生效時長：25秒。",
+    "jp": "食べると体が軽くなる。しゃがんで移動するときは生き物に気づかれにくくなるため、潮干狩りや虫捕りがよりうまくいける。\n効果時間：25秒。",
+    "kr": "먹으면 몸이 가벼워진다. 은신하기 쉬워져 생물들을 놀라게 하지 않고 채집을 더 쉽게 할 수 있다\n(지속 시간: 25초)",
+    "de": "Macht den Körper nach dem Verzehr leichter. Verbessert das Schleichen, schreckt Lebewesen weniger leicht auf und vereinfacht das Sammeln am Strand sowie das Insektenfangen.\nWirkungsdauer: 25 Sekunden.",
+    "fr": "Après utilisation, le corps s'allège. Tu te déplaces plus discrètement, attires moins facilement l'attention des créatures et peux plus aisément pêcher à pied ou attraper des insectes. Durée : 25 s.",
+    "es": "Cómelo para volverte más ligero. Te desplazas con más sigilo, llamas menos la atención de las criaturas y te resulta más fácil mariscar o atrapar insectos.\nDuración: 25 s.",
+    "pt": "Coma para sentir o corpo mais leve. Se movimente sem alertar criaturas para facilitar a exploração da praia e a captura de insetos.\nVale por 25s.",
+    "it": "Dopo il consumo, il corpo diventa più leggero. È più facile muoversi furtivamente, meno probabile disturbare le creature, e la raccolta sulla spiaggia e la cattura di insetti diventano più facili.\nDurata dell'effetto: 25 secondi.",
+    "id": "Tubuh jadi terasa ringan setelah makan. Kamu bisa bergerak diam-diam tanpa mudah mengejutkan hewan, mencari kerang dan menangkap serangga pun lebih gampang.\nDurasi efek: 25 detik.",
+    "th": "กินแล้วร่างกายจะเบาขึ้น การแอบย่อง จะไม่ทำให้สิ่งมีชีวิตตกใจได้ง่าย อีกทั้งสามารถไปเก็บสัตว์น้ำ และจับแมลงได้ง่ายขึ้นด้วย ระยะเวลาแสดงผล: 25 วินาที",
+    "tr": "Yedikten sonra adımların hafifler. Canlıları ürkütmeden etrafta dolaşabilirsin. Böylece sahilde eşya toplamak ve böcek yakalamak çok daha kolay hale gelir.\nSüresi: 25sn.",
+    "vi": "Sau khi ăn, cơ thể trở nên nhẹ nhàng. Dễ lén bước đi hơn, ít làm sinh vật hoảng sợ nên việc bắt sinh vật bờ biển và côn trùng cũng dễ hơn.\nThời gian hiệu lực: 25 giây."
+   }
+  },
+  "Lightfoot II": {
+   "id": 1000402,
+   "for": "sneak",
+   "secs": 40,
+   "desc": {
+    "en": "Feel light on your feet after eating. Sneak around more easily without startling creatures, making beachcombing and bug catching a breeze.\nDuration: 40s.",
+    "ru": "После употребления тело становится лёгким, что позволяет незаметно подкрадываться к разным существам. Пляжная охота и ловля насекомых становятся проще. Эффект действует 40 сек.",
+    "chs": "食用后身体变得轻盈。更容易潜行，不易惊动生物，赶海和捕虫变得更容易。\n生效时长：40秒。",
+    "cht": "食用後身體變得輕盈。更容易潛行，不易驚動生物，拾潮和捕蟲變得更容易。\n生效時長：40秒。",
+    "jp": "食べると体が軽くなる。しゃがんで移動するときは生き物に気づかれにくくなるため、潮干狩りや虫捕りがよりうまくいける。\n効果時間：40秒。",
+    "kr": "먹으면 몸이 가벼워진다. 은신하기 쉬워져 생물들을 놀라게 하지 않고 채집을 더 쉽게 할 수 있다\n(지속 시간: 40초)",
+    "de": "Macht den Körper nach dem Verzehr leichter. Verbessert das Schleichen, schreckt Lebewesen weniger leicht auf und vereinfacht das Sammeln am Strand sowie das Insektenfangen.\nWirkungsdauer: 40 Sekunden.",
+    "fr": "Après utilisation, le corps s'allège. Tu te déplaces plus discrètement, attires moins facilement l'attention des créatures et peux plus aisément pêcher à pied ou attraper des insectes. Durée : 40 s.",
+    "es": "Cómelo para volverte más ligero. Te desplazas con más sigilo, llamas menos la atención de las criaturas y te resulta más fácil mariscar o atrapar insectos.\nDuración: 40 s.",
+    "pt": "Coma para sentir o corpo mais leve. Se movimente sem alertar criaturas para facilitar a exploração da praia e a captura de insetos.\nVale por 40s.",
+    "it": "Dopo il consumo, il corpo diventa più leggero. È più facile muoversi furtivamente, meno probabile disturbare le creature, e la raccolta sulla spiaggia e la cattura di insetti diventano più facili.\nDurata dell'effetto: 40 secondi.",
+    "id": "Tubuh jadi terasa ringan setelah makan. Kamu bisa bergerak diam-diam tanpa mudah mengejutkan hewan, mencari kerang dan menangkap serangga pun lebih gampang.\nDurasi efek: 40 detik.",
+    "th": "กินแล้วร่างกายจะเบาขึ้น การแอบย่อง จะไม่ทำให้สิ่งมีชีวิตตกใจได้ง่าย อีกทั้งสามารถไปเก็บสัตว์น้ำ และจับแมลงได้ง่ายขึ้นด้วย ระยะเวลาแสดงผล: 40 วินาที",
+    "tr": "Yedikten sonra adımların hafifler. Canlıları ürkütmeden etrafta dolaşabilirsin. Böylece sahilde eşya toplamak ve böcek yakalamak çok daha kolay hale gelir.\nSüresi: 40sn.",
+    "vi": "Sau khi ăn, cơ thể trở nên nhẹ nhàng. Dễ lén bước đi hơn, ít làm sinh vật hoảng sợ nên việc bắt sinh vật bờ biển và côn trùng cũng dễ hơn.\nThời gian hiệu lực: 40 giây."
+   }
+  },
+  "Lightfoot III": {
+   "id": 1000403,
+   "for": "sneak",
+   "secs": 60,
+   "desc": {
+    "en": "Feel light on your feet after eating. Sneak around more easily without startling creatures, making beachcombing and bug catching a breeze.\nDuration: 60s.",
+    "ru": "После употребления тело становится лёгким, что позволяет незаметно подкрадываться к разным существам. Пляжная охота и ловля насекомых становятся проще. Эффект действует 60 сек.",
+    "chs": "食用后身体变得轻盈。更容易潜行，不易惊动生物，赶海和捕虫变得更容易。\n生效时长：60秒。",
+    "cht": "食用後身體變得輕盈。更容易潛行，不易驚動生物，拾潮和捕蟲變得更容易。\n生效時長：60秒。",
+    "jp": "食べると体が軽くなる。しゃがんで移動するときは生き物に気づかれにくくなるため、潮干狩りや虫捕りがよりうまくいける。\n効果時間：60秒",
+    "kr": "먹으면 몸이 가벼워진다. 은신하기 쉬워져 생물들을 놀라게 하지 않고 채집을 더 쉽게 할 수 있다\n(지속 시간: 60초)",
+    "de": "Macht den Körper nach dem Verzehr leichter. Verbessert das Schleichen, schreckt Lebewesen weniger leicht auf und vereinfacht das Sammeln am Strand sowie das Insektenfangen.\nWirkungsdauer: 60 Sekunden.",
+    "fr": "Après utilisation, le corps s'allège. Tu te déplaces plus discrètement, attires moins facilement l'attention des créatures et peux plus aisément pêcher à pied ou attraper des insectes. Durée : 60 s.",
+    "es": "Cómelo para volverte más ligero. Te desplazas con más sigilo, llamas menos la atención de las criaturas y te resulta más fácil mariscar o atrapar insectos.\nDuración: 60 s.",
+    "pt": "Coma para sentir o corpo mais leve. Se movimente sem alertar criaturas para facilitar a exploração da praia e a captura de insetos.\nVale por 60s.",
+    "it": "Dopo il consumo, il corpo diventa più leggero. È più facile muoversi furtivamente, meno probabile disturbare le creature, e la raccolta sulla spiaggia e la cattura di insetti diventano più facili.\nDurata dell'effetto: 60 secondi.",
+    "id": "Tubuh jadi terasa ringan setelah makan. Kamu bisa bergerak diam-diam tanpa mudah mengejutkan hewan, mencari kerang dan menangkap serangga pun lebih gampang.\nDurasi efek: 60 detik.",
+    "th": "กินแล้วร่างกายจะเบาขึ้น การแอบย่อง จะไม่ทำให้สิ่งมีชีวิตตกใจได้ง่าย อีกทั้งสามารถไปเก็บสัตว์น้ำ และจับแมลงได้ง่ายขึ้นด้วย ระยะเวลาแสดงผล: 60 วินาที",
+    "tr": "Yedikten sonra adımların hafifler. Canlıları ürkütmeden etrafta dolaşabilirsin. Böylece sahilde eşya toplamak ve böcek yakalamak çok daha kolay hale gelir.\nSüresi: 60sn.",
+    "vi": "Sau khi ăn, cơ thể trở nên nhẹ nhàng. Dễ lén bước đi hơn, ít làm sinh vật hoảng sợ nên việc bắt sinh vật bờ biển và côn trùng cũng dễ hơn.\nThời gian hiệu lực: 60 giây."
+   }
+  },
+  "Angler's Strength I": {
+   "id": 1000501,
+   "for": "fish",
+   "secs": 25,
+   "desc": {
+    "en": "Improve your fishing technique after eating. Tough freshwater fish bite more easily, while tough saltwater fish are easier to reel in.\nDuration: 25s.",
+    "ru": "После употребления вы освоите мастерство рыбалки. При ловле более сложной речной рыбы повышается вероятность поклёвки. При ловле более сложной морской рыбы становится легче вытянуть удочку. Эффект действует 25 сек.",
+    "chs": "食用后掌握了钓鱼的技巧。钓取更难的河鱼时，更易咬钩。钓取更难的海鱼时，更易拉回钓竿。\n生效时长：25秒。",
+    "cht": "食用後掌握了釣魚的技巧。釣取難度較高的河魚時，更容易咬鉤；釣取難度較高的海魚時，更容易將釣竿拉回。\n生效時長：25秒。",
+    "jp": "食べると釣りのコツを掴める。手強い川魚は食いつきやすくなり、手強い海魚は釣り寄せやすくなる。\n効果時間：25秒。",
+    "kr": "먹으면 낚시 요령을 습득한다. 잡기 어려운 민물고기를 낚을 때는 더 쉽게 입질하고, 잡기 어려운 바닷물고기를 낚을 때는 낚싯대를 더 쉽게 끌어당길 수 있다\n(지속 시간: 25초)",
+    "de": "Nach dem Verzehr meisterst du die Technik beim Angeln. Beim Fangen schwierigerer Süßwasserfische beißen diese leichter an. Beim Fangen schwierigerer Salzwasserfische lässt sich die Angelrute leichter einholen.\nWirkungsdauer: 25 Sekunden.",
+    "fr": "Après utilisation, tes talents de pêcheur s'affinent. Tu ferres plus facilement les poissons d'eau douce difficiles à attraper et peux ramener plus aisément ta ligne face aux poissons marins les plus coriaces. Durée : 25 s.",
+    "es": "Cómelo para mejorar tu técnica de pesca. Los peces de agua dulce más difíciles pican con mayor facilidad, y resulta más sencillo tirar de la caña de pescar al pescar peces de agua salada difíciles.\nDuración: 25 s.",
+    "pt": "Coma para melhorar sua técnica de pesca. Mais peixes de água doce mordem a isca, e peixes marinhos ficam mais fáceis de puxar com a vara de pesca.\nVale por 25s.",
+    "it": "Dopo il consumo, le tue tecniche di pesca migliorano. I pesci d'acqua dolce abboccano più facilmente, mentre quelli d'acqua salata sono più facili da tirare su.\nDurata dell'effetto: 25 secondi.",
+    "id": "Setelah dimakan, kemampuan memancing meningkat. Ikan air tawar yang sulit jadi lebih mudah terpancing, sementara ikan laut yang sulit lebih gampang ditarik.\nDurasi: 25 detik.",
+    "th": "กินแล้วจะเชี่ยวชาญการตกปลา เมื่อตกปลาน้ำจืดที่ตกได้ยาก จะทำให้ปลาฮุบเหยื่อได้ง่ายขึ้น เมื่อตกปลาทะเลที่ตกได้ยาก ก็จะดึงคันเบ็ดกลับมาได้ง่ายขึ้น ระยะเวลาแสดงผล: 25 วินาที",
+    "tr": "Yedikten sonra balık tutmada ustalaşırsın. Zorlu tatlı su balıkları oltaya daha kolay takılır ve zorlu tuzlu su balıklarını çekmek kolaylaşır. Süresi: 25sn.",
+    "vi": "Sau khi ăn sẽ nắm vững kỹ thuật câu cá. Cá sông khó câu sẽ dễ cắn câu hơn, cá biển khó câu sẽ dễ kéo về hơn.\nThời gian hiệu lực: 25 giây."
+   }
+  },
+  "Angler's Strength II": {
+   "id": 1000502,
+   "for": "fish",
+   "secs": 40,
+   "desc": {
+    "en": "Improve your fishing technique after eating. Tough freshwater fish bite more easily, while tough saltwater fish are easier to reel in.\nDuration: 40s.",
+    "ru": "После употребления вы освоите мастерство рыбалки. При ловле более сложной речной рыбы повышается вероятность поклёвки. При ловле более сложной морской рыбы становится легче вытянуть удочку. Эффект действует 40 сек.",
+    "chs": "食用后掌握了钓鱼的技巧。钓取更难的河鱼时，更易咬钩。钓取更难的海鱼时，更易拉回钓竿。\n生效时长：40秒。",
+    "cht": "食用後掌握了釣魚的技巧。釣取難度較高的河魚時，更容易咬鉤；釣取難度較高的海魚時，更容易將釣竿拉回。\n生效時長：40秒。",
+    "jp": "食べると釣りのコツを掴める。手強い川魚は食いつきやすくなり、手強い海魚は釣り寄せやすくなる。\n効果時間：40秒。",
+    "kr": "먹으면 낚시 요령을 습득한다. 잡기 어려운 민물고기를 낚을 때는 더 쉽게 입질하고, 잡기 어려운 바닷물고기를 낚을 때는 낚싯대를 더 쉽게 끌어당길 수 있다\n(지속 시간: 40초)",
+    "de": "Nach dem Verzehr meisterst du die Technik beim Angeln. Beim Fangen schwierigerer Süßwasserfische beißen diese leichter an. Beim Fangen schwierigerer Salzwasserfische lässt sich die Angelrute leichter einholen.\nWirkungsdauer: 40 Sekunden.",
+    "fr": "Après utilisation, tes talents de pêcheur s'affinent. Tu ferres plus facilement les poissons d'eau douce difficiles à attraper et peux ramener plus aisément ta ligne face aux poissons marins les plus coriaces. Durée : 40 s.",
+    "es": "Cómelo para mejorar tu técnica de pesca. Los peces de agua dulce más difíciles pican con mayor facilidad, y resulta más sencillo tirar de la caña de pescar al pescar peces de agua salada difíciles.\nDuración: 40 s.",
+    "pt": "Coma para melhorar sua técnica de pesca. Mais peixes de água doce mordem a isca, e peixes marinhos ficam mais fáceis de puxar com a vara de pesca.\nVale por 40s.",
+    "it": "Dopo il consumo, le tue tecniche di pesca migliorano. I pesci d'acqua dolce abboccano più facilmente, mentre quelli d'acqua salata sono più facili da tirare su.\nDurata dell'effetto: 40 secondi.",
+    "id": "Setelah dimakan, kemampuan memancing meningkat. Ikan air tawar yang sulit jadi lebih mudah terpancing, sementara ikan laut yang sulit lebih gampang ditarik.\nDurasi: 40 detik.",
+    "th": "กินแล้วจะเชี่ยวชาญการตกปลา เมื่อตกปลาน้ำจืดที่ตกได้ยาก จะทำให้ปลาฮุบเหยื่อได้ง่ายขึ้น เมื่อตกปลาทะเลที่ตกได้ยาก ก็จะดึงคันเบ็ดกลับมาได้ง่ายขึ้น ระยะเวลาแสดงผล: 40 วินาที",
+    "tr": "Yedikten sonra balık tutmada ustalaşırsın. Zorlu tatlı su balıkları oltaya daha kolay takılır ve zorlu tuzlu su balıklarını çekmek kolaylaşır. Süresi: 40sn.",
+    "vi": "Sau khi ăn sẽ nắm vững kỹ thuật câu cá. Cá sông khó câu sẽ dễ cắn câu hơn, cá biển khó câu sẽ dễ kéo về hơn.\nThời gian hiệu lực: 40 giây."
+   }
+  },
+  "Angler's Strength III": {
+   "id": 1000503,
+   "for": "fish",
+   "secs": 60,
+   "desc": {
+    "en": "Improve your fishing technique after eating. Tough freshwater fish bite more easily, while tough saltwater fish are easier to reel in.\nDuration: 60s.",
+    "ru": "После употребления вы освоите мастерство рыбалки. При ловле более сложной речной рыбы повышается вероятность поклёвки. При ловле более сложной морской рыбы становится легче вытянуть удочку. Эффект действует 60 сек.",
+    "chs": "食用后掌握了钓鱼的技巧。钓取更难的河鱼时，更易咬钩。钓取更难的海鱼时，更易拉回钓竿。\n生效时长：60秒。",
+    "cht": "食用後掌握了釣魚的技巧。釣取難度較高的河魚時，更容易咬鉤；釣取難度較高的海魚時，更容易將釣竿拉回。\n生效時長：60秒。",
+    "jp": "食べると釣りのコツを掴める。手強い川魚は食いつきやすくなり、手強い海魚は釣り寄せやすくなる。\n効果時間：：60秒。",
+    "kr": "먹으면 낚시 요령을 습득한다. 잡기 어려운 민물고기를 낚을 때는 더 쉽게 입질하고, 잡기 어려운 바닷물고기를 낚을 때는 낚싯대를 더 쉽게 끌어당길 수 있다\n(지속 시간: 60초)",
+    "de": "Nach dem Verzehr meisterst du die Technik beim Angeln. Beim Fangen schwierigerer Süßwasserfische beißen diese leichter an. Beim Fangen schwierigerer Salzwasserfische lässt sich die Angelrute leichter einholen.\nWirkungsdauer: 60 Sekunden.",
+    "fr": "Après utilisation, tes talents de pêcheur s'affinent. Tu ferres plus facilement les poissons d'eau douce difficiles à attraper et peux ramener plus aisément ta ligne face aux poissons marins les plus coriaces. Durée : 60 s.",
+    "es": "Cómelo para mejorar tu técnica de pesca. Los peces de agua dulce más difíciles pican con mayor facilidad, y resulta más sencillo tirar de la caña de pescar al pescar peces de agua salada difíciles.\nDuración: 60 s.",
+    "pt": "Coma para melhorar sua técnica de pesca. Mais peixes de água doce mordem a isca, e peixes marinhos ficam mais fáceis de puxar com a vara de pesca.\nVale por 60s.",
+    "it": "Dopo il consumo, le tue tecniche di pesca migliorano. I pesci d'acqua dolce abboccano più facilmente, mentre quelli d'acqua salata sono più facili da tirare su.\nDurata dell'effetto: 60 secondi.",
+    "id": "Setelah dimakan, kemampuan memancing meningkat. Ikan air tawar yang sulit jadi lebih mudah terpancing, sementara ikan laut yang sulit lebih gampang ditarik.\nDurasi: 60 detik.",
+    "th": "กินแล้วจะเชี่ยวชาญการตกปลา เมื่อตกปลาน้ำจืดที่ตกได้ยาก จะทำให้ปลาฮุบเหยื่อได้ง่ายขึ้น เมื่อตกปลาทะเลที่ตกได้ยาก ก็จะดึงคันเบ็ดกลับมาได้ง่ายขึ้น ระยะเวลาแสดงผล: 60 วินาที",
+    "tr": "Yedikten sonra balık tutmada ustalaşırsın. Zorlu tatlı su balıkları oltaya daha kolay takılır ve zorlu tuzlu su balıklarını çekmek kolaylaşır. Süresi: 60sn.",
+    "vi": "Sau khi ăn sẽ nắm vững kỹ thuật câu cá. Cá sông khó câu sẽ dễ cắn câu hơn, cá biển khó câu sẽ dễ kéo về hơn.\nThời gian hiệu lực: 60 giây."
+   }
+  },
+  "Spreading Joy I": {
+   "id": 1000601,
+   "for": "share",
+   "gift": true,
+   "desc": {
+    "en": "Share interesting food with others and experience the joy of giving.\nFeel refreshed and reenergized while sharing some of the food's effects.\nGain 30 Strength after gifting.",
+    "ru": "Подарите интересную еду другим и порадуйтесь вместе.\nВозвращает бодрость и выносливость, а также позволяет поделиться некоторыми эффектами от еды.\nПосле дарения увеличивает силу на 30 ед.",
+    "chs": "赠送有趣的食物给他人，获得馈赠的乐趣。\n将恢复精神和体力，并共享一些食物的效果。\n赠送后增加30力气。",
+    "cht": "贈送有趣的食物給他人，獲得饋贈的樂趣。\n將恢復精神和體力，並共享一些食物的效果。\n贈送後增加30體力。",
+    "jp": "ユニークな食べ物を誰かに贈ることで、分かち合う喜びを得られる。\n気力と体力が回復し、一部の食べ物の効果も共有できる。\n贈るとスタミナが30点アップ。",
+    "kr": "재미있는 음식을 다른 사람에게 선물하고, 베푸는 즐거움을 느껴보자\n정신력과 체력을 회복하며, 일부 음식의 효과를 공유한다\n선물 후 스태미나 30 증가",
+    "de": "Verschenke interessante Nahrung an andere und genieße die Freude am Schenken.\nStellt Geist und Ausdauer wieder her und kopiert einige Effekte der Nahrung.\nErhöht die Kraft nach dem Verschenken um 30.",
+    "fr": "Partage des mets délicieux et savoure le plaisir d'offrir.\nRevitalise-toi tout en profitant des bienfaits du plat.\nGagne 30 pts de force après avoir offert un plat.",
+    "es": "Regala comida divertida a otras personas y disfruta del placer de compartir. Recuperarás el vigor y la energía, y compartirás algunos efectos de la comida.\nEnergía +30 al regalarla.",
+    "pt": "Presenteie outras pessoas com comidas divertidas e obtenha o prazer de dar presentes.\nRestaurará o vigor e a energia, e compartilhará alguns efeitos da comida.\nAumenta 30 de força após o presente.",
+    "it": "Dona del cibo interessante agli altri e scopri la gioia di fare regali.\nRecupererai energia e vigore e condividerai alcuni effetti del cibo.\nEnergia +30 dopo il regalo.",
+    "id": "Berilah makanan yang menarik pada orang lain dan rasakan nikmatnya berbagi.\nMemulihkan semangat dan stamina, serta ikut merasakan sebagian efek dari makanan.\nEnergi +30 setelah memberi.",
+    "th": "การมอบอาหารที่น่าสนใจให้ผู้อื่น และได้รับความสุขจากการให้\nจะช่วยฟื้นฟูจิตใจและพลังกาย พร้อมแบ่งปันเอฟเฟกต์บางส่วน ของอาหารด้วย หลังมอบให้แล้วกำลังจะเพิ่มขึ้น 30 หน่วย",
+    "tr": "Başkalarıyla ilginç yiyecekler paylaşarak paylaşmanın keyfini yaşa.\nYiyeceğin bazı etkilerini paylaşırken enerjini yeniler.\nHediye ettikten sonra 30 Güç kazanırsın.",
+    "vi": "Tặng món ăn thú vị cho người khác để tận hưởng niềm vui trao tặng.\nGiúp hồi phục tinh thần và Thể Lực, đồng thời chia sẻ một số hiệu ứng món ăn.\nSau khi tặng tăng 30 Sức Mạnh."
+   }
+  },
+  "Spreading Joy II": {
+   "id": 1000602,
+   "for": "share",
+   "gift": true,
+   "desc": {
+    "en": "Share interesting food with others and experience the joy of giving.\nFeel refreshed and reenergized while sharing some of the food's effects.\nGain 50 Strength after gifting.",
+    "ru": "Подарите интересную еду другим и порадуйтесь вместе.\nВозвращает бодрость и выносливость, а также позволяет поделиться некоторыми эффектами от еды.\nПосле дарения увеличивает силу на 50 ед.",
+    "chs": "赠送有趣的食物给他人，获得馈赠的乐趣。\n将恢复精神和体力，并共享一些食物的效果。\n赠送后增加50力气。",
+    "cht": "贈送有趣的食物給他人，獲得饋贈的樂趣。\n將恢復精神和體力，並共享一些食物的效果。\n贈送後增加50體力。",
+    "jp": "ユニークな食べ物を誰かに贈ることで、分かち合う喜びを得られる。\n気力と体力が回復し、一部の食べ物の効果も共有できる。\n贈るとスタミナが50点アップ。",
+    "kr": "재미있는 음식을 다른 사람에게 선물하고, 베푸는 즐거움을 느껴보자\n정신력과 체력을 회복하며, 일부 음식의 효과를 공유한다\n선물 후 스태미나 50 증가",
+    "de": "Verschenke interessante Nahrung an andere und genieße die Freude am Schenken.\nStellt Geist und Ausdauer wieder her und kopiert einige Effekte der Nahrung.\nErhöht die Kraft nach dem Verschenken um 50.",
+    "fr": "Partage des mets délicieux et savoure le plaisir d'offrir.\nRevitalise-toi tout en profitant des bienfaits du plat.\nGagne 50 pts de force après avoir offert un plat.",
+    "es": "Regala comida divertida a otras personas y disfruta del placer de compartir. Recuperarás el vigor y la energía, y compartirás algunos efectos de la comida.\nEnergía +50 al regalarla.",
+    "pt": "Presenteie outras pessoas com comidas divertidas e obtenha o prazer de dar presentes.\nRestaurará o vigor e a energia, e compartilhará alguns efeitos da comida.\nAumenta 50 de força após o presente.",
+    "it": "Dona del cibo interessante agli altri e scopri la gioia di fare regali.\nRecupererai energia e vigore e condividerai alcuni effetti del cibo.\nEnergia +50 dopo il regalo.",
+    "id": "Berilah makanan yang menarik pada orang lain dan rasakan nikmatnya berbagi.\nMemulihkan semangat dan stamina, serta ikut merasakan sebagian efek dari makanan.\nEnergi +50 setelah memberi.",
+    "th": "การมอบอาหารที่น่าสนใจให้ผู้อื่น และได้รับความสุขจากการให้\nจะช่วยฟื้นฟูจิตใจและพลังกาย พร้อมแบ่งปันเอฟเฟกต์บางส่วน ของอาหารด้วย หลังมอบให้แล้วกำลังจะเพิ่มขึ้น 50 หน่วย",
+    "tr": "Başkalarıyla ilginç yiyecekler paylaşarak paylaşmanın keyfini yaşa.\nYiyeceğin bazı etkilerini paylaşırken enerjini yeniler.\nHediye ettikten sonra 50 Güç kazanırsın.",
+    "vi": "Tặng món ăn thú vị cho người khác để tận hưởng niềm vui trao tặng.\nGiúp hồi phục tinh thần và Thể Lực, đồng thời chia sẻ một số hiệu ứng món ăn.\nSau khi tặng tăng 50 Sức Mạnh."
+   }
+  },
+  "Mysterious Flavor": {
+   "id": 1010001,
+   "secs": 180,
+   "desc": {
+    "en": "It has a hint of mystery to its flavor, but eating it may leave you feeling queasy. Perhaps a visit to the toilet will help.\nDuration: 180 seconds.",
+    "ru": "Имеет загадочный привкус, а после употребления вызывает дискомфорт. Возможно, поход в туалет принесёт облегчение.\nВремя действия: 180 сек.",
+    "chs": "有一丝神秘的味道，食用后让人感到不舒服，也许上个厕所会好很多。\n持续时长：180秒。",
+    "cht": "有一絲神祕的味道，食用後讓人感到不舒服，也許上個廁所會好很多。\n持續時長：180秒。",
+    "jp": "どこか不思議な味がして、食べると気分が悪くなる。トイレに行けば楽になるかもしれない。\n効果時間：180秒。",
+    "kr": "신비로운 맛이 살짝 난다. 먹고 나면 속이 좀 불편해지는데, 화장실에 다녀오면 한결 나아질지도 모른다\n(지속 시간: 180초)",
+    "de": "Hat einen leicht seltsamen Geschmack und sorgt nach dem Verzehr für Unwohlsein. Vielleicht hilft da ein Gang zur Toilette.\nWirkungsdauer: 180 Sekunden.",
+    "fr": "Son goût a quelque chose de mystérieux, mais le manger pourrait te donner la nausée. Un petit tour aux toilettes te fera peut-être du bien.\nDurée : 180 secondes.",
+    "es": "Tiene un sabor algo misterioso. Al comerlo te sientes mal; quizá ir al baño te alivie bastante.\nDuración: 180 s.",
+    "pt": "Tem um leve toque misterioso, mas consumir isso causa desconforto... talvez uma ida ao banheiro resolva.\nDuração: 180 segundos.",
+    "it": "Ha un sapore vagamente misterioso. Dopo averlo mangiato ti senti poco bene. Forse un salto in bagno ti farà sentire meglio.\nDurata: 180 secondi.",
+    "id": "Muncul rasa yang aneh dan misterius setelah memakannya, dan perutmu terasa tidak nyaman. Mungkin pergi ke toilet bisa agak membantu. Durasi efek: 180 detik.",
+    "th": "มีรสชาติลึกลับแฝงอยู่เล็กน้อย หลังจากกินเข้าไปจะทำให้รู้สึกไม่สบายตัว บางทีการเข้าห้องน้ำอาจจะช่วยให้ดีขึ้นได้\nระยะเวลาต่อเนื่อง: 180 วินาที",
+    "tr": "Gizemli bir tadı var fakat yersen mideni rahatsız edebilir. Tuvalete gitmek iyi gelebilir.\nSüre: 180 saniye.",
+    "vi": "Hương vị hơi bí ẩn, sau khi dùng sẽ thấy khó chịu, có lẽ đi vệ sinh xong sẽ đỡ hơn nhiều.\nThời gian duy trì: 180 giây."
+   }
+  }
+ }
+}

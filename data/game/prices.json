@@ -22675,7 +22675,9 @@
      "shop": "Glenn's Goods",
      "currency": "Dough",
      "page": "daily rotation",
-     "store_row": 311402
+     "store_row": 311402,
+     "open": "2026-08-27 12:00:00",
+     "close": "2026-09-03 12:00:00"
     }
    ]
   },
@@ -22703,7 +22705,9 @@
      "shop": "Glenn's Goods",
      "currency": "Dough",
      "page": "daily rotation",
-     "store_row": 311401
+     "store_row": 311401,
+     "open": "2026-08-27 12:00:00",
+     "close": "2026-09-03 12:00:00"
     }
    ]
   },
@@ -22724,7 +22728,9 @@
      "shop": "Glenn's Goods",
      "currency": "Dough",
      "page": "daily rotation",
-     "store_row": 311502
+     "store_row": 311502,
+     "open": "2026-08-27 12:00:00",
+     "close": "2026-09-03 12:00:00"
     }
    ]
   },
@@ -28066,7 +28072,9 @@
      "shop": "Glenn's Goods",
      "currency": "Dough",
      "page": "daily rotation",
-     "store_row": 311501
+     "store_row": 311501,
+     "open": "2026-08-27 12:00:00",
+     "close": "2026-09-03 12:00:00"
     }
    ]
   },
@@ -33410,7 +33418,8 @@
    "store_group": 501,
    "shop_level": 1,
    "shown_per_day": 164,
-   "unlock": "memo/tracker goal 3520"
+   "unlock": "memo/tracker goal 3520",
+   "open": "2026-12-04 06:00:00"
   },
   "Winter Banquet Headband": {
    "price": 1500,
@@ -33423,7 +33432,8 @@
    "store_group": 501,
    "shop_level": 1,
    "shown_per_day": 164,
-   "unlock": "memo/tracker goal 3520"
+   "unlock": "memo/tracker goal 3520",
+   "open": "2026-12-04 06:00:00"
   },
   "Winter Banquet Shoes": {
    "price": 1000,
@@ -33436,7 +33446,8 @@
    "store_group": 501,
    "shop_level": 1,
    "shown_per_day": 164,
-   "unlock": "memo/tracker goal 3520"
+   "unlock": "memo/tracker goal 3520",
+   "open": "2026-12-04 06:00:00"
   },
   "Spring Renewal Dumpling Headband": {
    "price": 140,
@@ -33450,6 +33461,7 @@
    "shop_level": 1,
    "shown_per_day": 164,
    "unlock": "memo/tracker goal 3521",
+   "open": "2027-01-25 06:00:00",
    "other_offers": [
     {
      "price": 100,
@@ -33472,6 +33484,7 @@
    "shop_level": 1,
    "shown_per_day": 164,
    "unlock": "memo/tracker goal 3521",
+   "open": "2027-01-25 06:00:00",
    "other_offers": [
     {
      "price": 100,
@@ -33494,6 +33507,7 @@
    "shop_level": 1,
    "shown_per_day": 164,
    "unlock": "memo/tracker goal 3521",
+   "open": "2027-01-25 06:00:00",
    "other_offers": [
     {
      "price": 100,
@@ -33516,6 +33530,7 @@
    "shop_level": 1,
    "shown_per_day": 164,
    "unlock": "memo/tracker goal 3521",
+   "open": "2027-01-25 06:00:00",
    "other_offers": [
     {
      "price": 200,
@@ -33538,6 +33553,7 @@
    "shop_level": 1,
    "shown_per_day": 164,
    "unlock": "memo/tracker goal 3521",
+   "open": "2027-01-25 06:00:00",
    "other_offers": [
     {
      "price": 200,
@@ -33560,6 +33576,7 @@
    "shop_level": 1,
    "shown_per_day": 164,
    "unlock": "memo/tracker goal 3521",
+   "open": "2027-01-25 06:00:00",
    "other_offers": [
     {
      "price": 200,
@@ -33580,7 +33597,8 @@
    "store_row": 50304,
    "store_group": 503,
    "shop_level": 2,
-   "shown_per_day": 4
+   "shown_per_day": 4,
+   "open": "2026-12-04 06:00:00"
   },
   "Auspicious Lobster Gift Box": {
    "price": 80,

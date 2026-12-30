@@ -3,7 +3,7 @@
 // research/astro/REPORT.md. Отметки «хочу» и «нашла» — в IndexedDB (ключ "astro").
 "use strict";
 
-let AS = null, asLoading = null;
+let AS = null, asLoading = null, asKey = "", asMax = 60;
 const AS_KEY = "astro";
 const asState = {view: localStorage.getItem("asView") || "items", q: "", grp: "", zone: 0, time: "", excl: false, noInv: false,
   notFound: false, onlyWant: false, sort: "name", zoneSel: +(localStorage.getItem("asZone") || 1)};
@@ -96,7 +96,7 @@ function asHow(w, x) {
 
 // ---- фильтры и список
 function asControls() {
-  $("#asZones").innerHTML = `<button data-z="0">${esc(t("all"))}</button>` + AS.zones.map(z => `<button data-z="${z.id}" title="${esc(z.name)}">${esc(z.code)}</button>`).join("");
+  $("#asZones").innerHTML = `<button data-z="0">${esc(t("all"))}</button>` + AS.zones.map(z => `<button data-z="${z.id}" title="${esc(z.code)}">${esc(z.name)}</button>`).join("");
   $("#asTime").innerHTML = `<button data-t="">${esc(t("ast.any_time"))}</button><button data-t="d">☀ ${esc(AS.terms.day)}</button><button data-t="n">🌙 ${esc(AS.terms.night)}</button>`;
   $("#asZoneSeg").innerHTML = AS.zones.map(z => `<button data-z="${z.id}">${esc(z.name)}</button>`).join("");
   $("#asFilters").open = matchMedia("(min-width: 701px)").matches;
@@ -171,13 +171,16 @@ function renderAsItems() {
   setOn($("#asGroups"), b => b.dataset.g === s.grp);
   $("#asFCount").textContent = active.length ? `(${active.length})` : "";
   $("#asNote").textContent = t("ast.note", {n: found.length, total: AS.items.length});
-  $("#asList").innerHTML = found.map(asCard).join("") || `<div class="empty catempty">${esc(t("nothing_found"))}
+  const key = JSON.stringify([s.q, s.grp, s.zone, s.time, s.excl, s.noInv, s.notFound, s.onlyWant, s.sort]);
+  if (asKey !== key) { asKey = key; asMax = 60; }
+  $("#asMore").classList.toggle("hidden", found.length <= asMax); $("#asMore").onclick = () => { asMax += 80; renderAstro(); };
+  $("#asList").innerHTML = found.slice(0, asMax).map(asCard).join("") || `<div class="empty catempty">${esc(t("nothing_found"))}
     <div class="chips"><button data-asreset>${esc(t("reset_all"))}</button></div></div>`;
 }
 function asCard(x) {
   const n = asInv(x), want = asMarks.want.has(x.id), got = asMarks.found.has(x.id);
   const times = x.times.size === 1 ? (x.times.has("n") ? "🌙" : "☀") : "";
-  const where = [...x.zones.map(z => AS.zoneById.get(z).code), x.anyZone && !x.zones.length ? t("ast.any_zone") : ""].filter(Boolean).join(" · ");
+  const where = [...x.zones.map(z => AS.zoneById.get(z).name), x.anyZone && !x.zones.length ? t("ast.any_zone") : ""].filter(Boolean).join(" · ");
   const sub = [asGroupName(x.grp), x.excl ? t("ast.excl_s") : "", AS.ranks[x.rank]].filter(Boolean).join(" · ");
   const line2 = [where, times, x.best ? t("ast.up_to", {p: pct(x.best)}) : ""].filter(Boolean).join(" · ");
   return `<div class="catcard ascard q${x.rank}${got ? " got" : ""}" data-as="${x.id}">${asIcon(x)}
@@ -187,11 +190,11 @@ function asCard(x) {
 }
 
 // ---- отметки «хочу найти» / «нашла»
-function asToggle(set, id, on) {
+function asToggle(set, id, on, want = true) {   // want: найденное остаётся и в списке «Хочу найти»
   const s = asMarks[set];
   if (on === undefined) on = !s.has(id);
   if (on) s.add(id); else s.delete(id);
-  if (set === "found" && on) asMarks.want.add(id);
+  if (set === "found" && on && want) asMarks.want.add(id);
   asSave();
 }
 document.addEventListener("click", e => {

@@ -204,7 +204,8 @@ PAGE_KIND = {"STORE_PAGE_FIXED": "fixed", "STORE_PAGE_DAILY_REFRESH": "daily rot
 group_info = {}
 for p in load(CZ / "BStorePageCfg.json"):
     group_info.setdefault(p["storegroupid"], {"shop": STORE_ID.get(p["storeid"], f"store {p['storeid']}"), "shop_level": p["level"],
-                                             "page": PAGE_KIND.get(p["pagetype"], p["pagetype"]), "shown_per_day": p.get("goodsnum")})
+                                             "page": PAGE_KIND.get(p["pagetype"], p["pagetype"]), "shown_per_day": p.get("goodsnum"),
+                                             "open": p.get("opentime"), "close": p.get("closetime")})
 for p in load(CZ / "BTVShopPageCfg.json"):
     group_info.setdefault(p["storegroupid"], {"shop": "Loomix Mart", "section": tm.get(str(p["textid_pagename"])),
                                              "page": PAGE_KIND.get(p["pagetype"], p["pagetype"]), "shown_per_day": p.get("goodsnum")})
@@ -229,7 +230,7 @@ for r in rows:
              "currency": name_of(r["moneyid"]) if r.get("moneyid") else MONEY.get(r.get("moneytype"), f"moneytype {r.get('moneytype')}"),
              "page": g["page"], "stock": r.get("availcount"), "max_per_purchase": r.get("limitperpurchase"),
              "store_row": r["id"], "store_group": r["groupid"]}
-    for k in ("shop_level", "section", "shown_per_day"):
+    for k in ("shop_level", "section", "shown_per_day", "open", "close"):  # open/close: даты страницы магазина, время сервера
         if g.get(k) is not None:
             offer[k] = g[k]
     if r.get("originalprice"):
@@ -240,11 +241,22 @@ for r in rows:
         offer["config_price"] = r["price"]
         offer["price"] = escalating[r["id"]][0]
         offer["price_by_daily_purchase_count"] = escalating[r["id"]]
+    same = [o for o in [shop[n]] + shop[n].get("other_offers", []) if (o["shop"], o["price"], o["currency"])
+            == (offer["shop"], offer["price"], offer["currency"])] if n in shop else []
+    # одна вещь на двух страницах гардероба: с датами (событие) и без дат с условием «событие закончилось» (unlock) —
+    # значит, продаётся с начала события и потом остаётся; без дат и без условия — продаётся всегда
+    for o in same:
+        if offer.get("open") and o.get("unlock"):
+            o["open"] = offer["open"]
+        elif not offer.get("open"):
+            o.pop("close", None)
+            if not offer.get("unlock"):
+                o.pop("open", None)
     if n not in shop:
         shop[n] = offer
     elif all((o["shop"], o["price"], o["currency"]) != (offer["shop"], offer["price"], offer["currency"])
              for o in [shop[n]] + shop[n].get("other_offers", [])):
-        shop[n].setdefault("other_offers", []).append({k: offer[k] for k in ("price", "shop", "currency", "page", "store_row")})
+        shop[n].setdefault("other_offers", []).append({k: offer[k] for k in ("price", "shop", "currency", "page", "store_row", "open", "close") if k in offer})
 for x in load(CZ / "BSvnrSellingGroupCfg.json"):
     n = name_of(x["itemid"])
     if n and n not in shop:

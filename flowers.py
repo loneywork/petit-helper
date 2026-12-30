@@ -5,7 +5,7 @@ from pathlib import Path
 
 import i18n
 import petit_cook as pc
-from recognize import SEEDLING, detect_tab, restore
+from recognize import SEEDLING
 
 ROOT = Path(__file__).parent
 F = json.loads((ROOT / "data" / "game" / "flowers.json").read_text(encoding="utf-8"))
@@ -60,15 +60,12 @@ def flower_of(name):
 
 
 def scan(im, db, flower_db):
-    """→ (вид снимка: build | hotbar | inventory | None, ячейки по порядку). Квадратные ячейки — «Объекты» (вся база:
-    там и мебель, и еда) или панель посадки (только цветы); иначе — кружки рюкзака."""
+    """→ (вид снимка: build | hotbar | inventory | None, ячейки по порядку, снимок, к которому относятся их рамки).
+    Квадратные ячейки — «Объекты» (вся база: там и мебель, и еда) или панель посадки (только цветы); иначе — кружки рюкзака."""
     kind, cells = pc.scan_squares(im, db, flower_db)
     if not kind:
-        im, restored = restore(im)
-        tab = detect_tab(im)
-        if tab == "clothing":
-            return None, []
-        cells = pc.scan_image(im, db, restored=restored)
+        bag, cells = pc.scan_bag(im, db)
+        im = bag.im
         kind = "inventory" if cells else None
         for i, c in enumerate(cells):
             c["row"], c["col"] = i // 4, i % 4  # в рюкзаке 4 столбца
@@ -83,5 +80,5 @@ def scan(im, db, flower_db):
         # семена в «Объектах» и на панели посадки не бывают: неуверенные «семена» там — мебель с похожей иконкой
         if c["flower"] and c["flower"]["stage"] == "seed" and kind != "inventory" and not c["sure"]:
             c["flower"] = None
-    return kind, cells
+    return kind, cells, im
 

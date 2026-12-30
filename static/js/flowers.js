@@ -53,6 +53,7 @@ function renderFlFilters() {
 $("#flViews").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.v === "crops") { crSetView("radiant"); switchTab("crops"); return; }  // общий блок «Цвета для урожая» — в «Овощах»
+  rowShow($("#flViews"), b);
   flState.view = b.dataset.v; localStorage.setItem("flView", b.dataset.v); setOn($("#flViews"), x => x === b); renderFlowers(); };
 $("#flColors").onclick = e => { const b = e.target.closest("button"); if (!b) return; flState.color = b.dataset.c; setOn($("#flColors"), x => x === b); renderFlowers(); };
 $("#flSpecies").onchange = e => { flState.species = e.target.value; renderFlowers(); };
@@ -89,18 +90,26 @@ function renderPairs(found, have) {
   pairs.sort((x, y) => (y.ok - x.ok) || cmp(flSp(x.species).name, flSp(y.species).name) || (x.R.gen || 0) - (y.R.gen || 0) || (x.R.rank - y.R.rank));
   const noPair = FL.variants.filter(v => v.hybrid && !FL.pairs.some(p => p.r === v.flower) && flFiltered([v]).length && (!found || found.has(v.flower)));
   $("#flNote2").textContent = t("fl.shown", {n: pairs.length});
-  const html = pairs.map(p => `<div class="flcard q-${p.R.rank}${p.ok ? " ok" : ""}">
+  const card = p => `<div class="flcard q-${p.R.rank}${p.ok ? " ok" : ""}">
       <div class="flpair">${flFig(p.A, p.ha)}<span class="op" aria-hidden="true">+</span>${flFig(p.B, p.a === p.b ? 0 : p.hb)}<span class="op" aria-hidden="true">→</span>
         <figure class="flfig res"><img src="${gicon(p.R.bud)}" alt=""><figcaption><b>${esc(p.R.name)}</b> ${flStars(p.R.rank)}</figcaption></figure></div>
       <div class="flmeta">${esc(flSp(p.species).name)} · ${colorDots(p.R)} ${esc(p.R.rank_name)} · ${esc(t("fl.price", {n: p.R.sell}))}${p.R.gen ? " · " + esc(t("fl.gen", {n: p.R.gen})) : ""}
         ${p.a === p.b ? ` · ${esc(t("fl.same"))}` : ""}</div>
       ${p.ok ? `<div class="status ok">${esc(t("fl.can_plant"))}</div>` : ""}
-      <details class="fllay"><summary>${esc(t("fl.layout"))}</summary>${layoutHtml(p.A, p.B)}</details></div>`).join("")
-    + noPair.map(v => `<div class="flcard q-${v.rank} unknown"><div class="flpair"><span class="op">?</span><span class="op" aria-hidden="true">→</span>${flFig(v, 0)}</div>
-      <div class="flmeta">${esc(flSp(v.species).name)} · ${esc(t("fl.no_pair"))}</div></div>`).join("");
-  $("#flList").innerHTML = `<div class="flcards">${html || `<div class="empty">${esc(flState.can ? t("fl.can_none") : t("nothing_found"))}</div>`}</div>`;
+      <details class="fllay"><summary>${esc(t("fl.layout"))}</summary>${layoutHtml(p.A, p.B)}</details></div>`;
+  const lone = v => `<div class="flcard q-${v.rank} unknown"><div class="flpair"><span class="op">?</span><span class="op" aria-hidden="true">→</span>${flFig(v, 0)}</div>
+      <div class="flmeta">${esc(flSp(v.species).name)} · ${esc(t("fl.no_pair"))}</div></div>`;
+  // на телефоне 49 пар подряд — десять экранов: то, что можно посадить, сразу, остальное по видам
+  const fold = matchMedia("(max-width: 700px)").matches && !found && !flState.species && !flState.color && !flState.can;
+  const rest = fold ? pairs.filter(p => !p.ok) : [], sps = [...new Set([...rest.map(p => p.species), ...(fold ? noPair.map(v => v.species) : [])])];
+  const html = (fold ? pairs.filter(p => p.ok) : pairs).map(card).join("") + (fold ? "" : noPair.map(lone).join(""));
+  const groups = sps.map(id => { const ps = rest.filter(p => p.species === id), ls = noPair.filter(v => v.species === id);
+    return `<details class="flgrp" data-flsp="${id}"${flOpen.has(String(id)) ? " open" : ""}><summary>${esc(flSp(id).name)} · ${num(ps.length + ls.length)}</summary><div class="flcards">${ps.map(card).join("")}${ls.map(lone).join("")}</div></details>`; }).join("");
+  $("#flList").innerHTML = `${html || !groups ? `<div class="flcards">${html || `<div class="empty">${esc(flState.can ? t("fl.can_none") : t("nothing_found"))}</div>`}</div>` : ""}${groups}`;
 }
 
+const flOpen = new Set();   // раскрытые виды
+$("#flList").addEventListener("toggle", e => { const id = e.target.dataset.flsp; if (id) flOpen[e.target.open ? "add" : "delete"](id); }, true);
 function renderPlants(found, have) {
   const groups = FL.species.slice().sort((a, b) => cmp(a.name, b.name))
     .filter(s => !flState.species || s.id === +flState.species)
@@ -152,7 +161,9 @@ function renderFlShot() {
       <div><b class="nm">${esc(v ? v.name : c.loc)}</b> ${v ? flStars(v.rank) : ""} <b>×${c.count}</b>
       <div class="flmeta">${v ? colorDots(v) + " " + esc(flSp(v.species).name) + " · " : ""}${esc(st)}</div></div></div>`);
   });
-  box.innerHTML = head + `<div class="flcells${s.kind === "inventory" ? " inv" : ""}" aria-label="${esc(t("fl.cells_aria"))}">${out.join("")}</div>`;
+  const cellsHtml = `<div class="flcells${s.kind === "inventory" ? " inv" : ""}" aria-label="${esc(t("fl.cells_aria"))}">${out.join("")}</div>`;
+  const wasOpen = !!$("#flShot details[open]"), ask = cells.some(c => !c.sure && c.isFlower && c.chosen === undefined);
+  box.innerHTML = head + (fl.length > 6 ? `<details class="gmore"${wasOpen || ask ? " open" : ""}><summary>${esc(t("show_all_n", {n: fl.length}))}</summary>${cellsHtml}</details>` : cellsHtml);
   $("#flClear").onclick = flClear;
 }
 function flClear() { flState.shot = null; localStorage.removeItem("flowerShot"); renderFlShot(); renderFlowers(); }
@@ -187,7 +198,3 @@ $("#flShot").onclick = async e => {
 };
 $("#flPick").onclick = () => $("#flFile").click();
 $("#flFile").onchange = e => { flowerFiles([...e.target.files]); e.target.value = ""; };
-const flDrop = $("#flDrop");
-["dragenter", "dragover"].forEach(x => flDrop.addEventListener(x, e => { e.preventDefault(); flDrop.classList.add("over"); }));
-["dragleave", "drop"].forEach(x => flDrop.addEventListener(x, e => { e.preventDefault(); flDrop.classList.remove("over"); }));
-flDrop.addEventListener("drop", e => flowerFiles([...e.dataTransfer.files].filter(isMedia)));

@@ -9,6 +9,7 @@ cache/starcove_ids.json — «живость» мебели, инструмен�
 Запуск: build_catalog.py [--offline]
 """
 import collections
+import functools
 import re
 import sys
 import time
@@ -159,7 +160,7 @@ def collect():
 
 def shop_offers(ents):
     """prices.json shop (по EN-имени) → предложения по id: строка BStoreCfg → itemid; без строки — по имени.
-    Запись: {shop: EN-название магазина, price, cur: id валюты, page: ключ страницы, sec: EN-раздел}."""
+    Запись: {shop: EN-название магазина, price, cur: id валюты, page: ключ страницы, sec: EN-раздел, from/to: даты продажи}."""
     prices = load(BUILD / "prices/prices.json")
     row_item = {r["id"]: r.get("itemid") for r in excel("BStoreCfg")}
     cur_id = {}
@@ -177,7 +178,7 @@ def shop_offers(ents):
             if not targets and iid is not None:
                 targets = by_name.get(nm, [])[:1]
             rec = {"shop": off["shop"], "price": off["price"], "cur": cur_id.get(off["currency"], off["currency"]),
-                   "page": off.get("page"), "sec": o.get("section") if off is o else None}
+                   "page": off.get("page"), "sec": o.get("section") if off is o else None, "from": off.get("open"), "to": off.get("close")}
             for e in targets:
                 if rec not in res[e["id"]]:
                     res[e["id"]].append(rec)
@@ -286,6 +287,64 @@ def creature_where(it):
          "weather": tx(it.get("appearweather")),
          "season": [s for s in (it.get("appearseason") or "").split(";") if s] or None}
     return {k: v for k, v in w.items() if v}
+
+
+WEATHER = {"FINE": "dry", "RAIN": "rain", "SNOW": "snow"}
+DAY_POOL, NIGHT_POOL = 1000, 1003  # BRefreshPolicyCfg: смена набора в 06:00 и в 18:00
+
+
+def calendar():
+    """Сезоны игры по датам (BDateActivitySeasonCfg, время сервера): [{key, from, to, weather}].
+    weather — какая погода вообще бывает в сезоне (условия BEcologyCfg); нет поля — в таблицах ещё заготовка."""
+    wx, _ = home_pools()
+    return [{"key": r["season_key"], "from": r["start_time"], "to": r["end_time"],
+             **({"weather": wx[r["season_key"]]} if r["season_key"] in wx else {})}
+            for r in sorted(excel("BDateActivitySeasonCfg"), key=lambda r: r["start_time"])]
+
+
+@functools.lru_cache(None)
+def home_pools():
+    """Домашняя планета: ({сезон: [погода]}, {id: {сезон: {погода: {d|n: [от, до]}}}}) — доля существа в обычном наборе места, %.
+    Цепочка: BEcologyCfg (место, сезон, погода) → BEcologyPoolCfg (день/ночь) → BEcologyGalaxyPoolCfg → BRandomPoolCfg.
+    Сезон, которого нет в подписях ни одного существа (осень: её наборы пока копия зимних), — заготовка, его пропускаем."""
+    rows = collections.defaultdict(list)
+    for r in excel("BEcologyPoolCfg"):
+        rows[r["id"]].append(r)
+    gal, pools = collections.defaultdict(list), collections.defaultdict(list)
+    for r in excel("BEcologyGalaxyPoolCfg"):
+        gal[r["galaxypoolid"]].append(r["normalpoolld"])
+    for r in excel("BRandomPoolCfg"):
+        pools[r["id"]].append((r["configid"], r.get("weight", 0)))
+    seasons, weather = collections.defaultdict(set), collections.defaultdict(set)  # сезон → {(погода, d|n, набор)}
+    for e in excel("BEcologyCfg"):
+        s = e.get("seasonmodecheck")
+        if not s:
+            continue
+        modes = (e.get("weathermodecheck") or "").split(",")
+        ws = {WEATHER[m] for m in modes if m in WEATHER} or set(WEATHER.values())
+        if e.get("weathermodecheck"):
+            weather[s] |= ws
+        for r in rows[e["id"]]:
+            if r["refreshpolicyid"] in (DAY_POOL, NIGHT_POOL):
+                seasons[s] |= {(w, "d" if r["refreshpolicyid"] == DAY_POOL else "n", g) for w in ws for g in gal[r["galaxypoolid"]]}
+    real = {s for it in ITEM.values() for s in (it.get("appearseason") or "").split(";")} & set(seasons)
+    odds = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(dict)))
+    for s in real:
+        for w, t, g in seasons[s]:
+            if w not in weather[s]:
+                continue
+            total = sum(x for _, x in pools[g]) or 1
+            for i, x in pools[g]:
+                p, was = 100 * x / total, odds[i][s][w].get(t)
+                odds[i][s][w][t] = [min(p, was[0]), max(p, was[1])] if was else [p, p]
+    return {s: sorted(weather[s]) for s in real}, odds
+
+
+def home_odds(ids):
+    """Шансы записи каталога; у обитателей с двумя id берём тот, что есть в наборах."""
+    _, odds = home_pools()
+    o = next((odds[i] for i in ids if i in odds), None)
+    return o and {s: {w: {t: [round(p, 2) for p in v] for t, v in sorted(d.items())} for w, d in sorted(ws.items())} for s, ws in sorted(o.items())}
 
 
 def fetch_icons(ents, offline):
@@ -419,6 +478,8 @@ def main():
         # существа: где и когда
         if e["kind"] == "creature":
             e["where"] = creature_where(it)
+            if o := home_odds([i] + e.get("ids", [])):
+                e["odds"] = o
 
         # подарки: gift {ok, bond} или {ok, r: код причины}; react — EN-имена соседей ("+" — есть и любимый тег)
         if cl:
@@ -460,7 +521,7 @@ def main():
     ents.sort(key=lambda e: (list(KINDS).index(e["kind"]), e.get("sub") or "", e["en"]))
     clean = [{k: v for k, v in e.items() if v not in (None, [], {}, "")} for e in ents]
     meta = {"version": vkey(), "count": len(clean), "kinds": {k: {"en": v, "count": stats[k]} for k, v in KINDS.items()},
-            "schema": SCHEMA}
+            "calendar": calendar(), "schema": SCHEMA}
     dump(OUT / "catalog.json", {"meta": meta, "items": clean}, indent=None, separators=(",", ":"))
     dump(OUT / "subs.json", {k: v for k, v in SUBS.items() if v and any(v.values())})
     cov = sum(1 for e in clean if e.get("get") or e.get("shop"))
@@ -474,10 +535,11 @@ SCHEMA = {
     "rank": "BItemCfg.rank (название — i18n rank)", "icon": "файл в data/game/icons", "sell": "цена продажи (монетки)",
     "stars": "цена существа за 1/2/3 звезды", "greenmarket": "диапазон цен на Гринмаркете [min, max]",
     "get": "как получить: токены [вид, …] (см. build_catalog.py, текст — i18n.catalog_get)",
-    "shop": "[{shop: EN, price, cur: id валюты, page: ключ, sec: EN-раздел}]",
+    "shop": "[{shop: EN, price, cur: id валюты, page: ключ, sec: EN-раздел, from/to: даты продажи (сервер)}]",
     "diy": "{card: id карты, mats: [[id, n]]} — рецепт верстака", "recipe_card": "id карты рецепта блюда",
     "teaches": "id того, чему учит карта", "seed/plant/grows/harvest": "[id] связи посадок",
     "where": "существа: {area: ключ, region/time/weather: хэш TextMap, season: [ключи]}",
+    "odds": "существа домашней планеты: {сезон: {погода dry|rain|snow: {d|n: [от, до]}}} — доля в обычном наборе места, % (вывод)",
     "gift": "{ok, bond} или {ok, r: код причины}", "react": "{love, like, dislike}: EN-имена соседей (+ — есть и любимый тег)",
     "trade_in": "одежда: {ok, tokens, r: код причины}", "cook": "сколько вышедших рецептов принимают предмет",
     "compost": "{n, p, k, score}", "diy_uses": "в скольких рецептах верстака нужен",

@@ -1,6 +1,8 @@
 """Иконки для новых id: starcove.wiki /game/<версия>/icons/<id>-128.webp → build/icons/<id>.png.
 
-Уже имеющиеся data/game/icons/<id>.png не трогаются и не перекачиваются. Запуск: icons.py [--offline]
+Портреты соседей, которым можно дарить: /game/<версия>/npc/<id>/avatar-128.webp → build/npc/<id>.png.
+Уже имеющиеся data/game/icons/<id>.png и data/game/npc/<id>.png не трогаются и не перекачиваются.
+Запуск: icons.py [--offline] [--npc]; --npc: только портреты.
 """
 import io
 import sys
@@ -15,6 +17,7 @@ from common import BUILD, CACHE, GAME, UA, load, out_dir, vkey
 
 OUT = out_dir("icons")
 SC = "https://starcove.wiki/game/{}/icons/{}-128.webp"
+NPC = "https://starcove.wiki/game/{}/npc/{}/avatar-128.webp"
 
 
 def save_png(data, dst):
@@ -56,8 +59,31 @@ def fetch(e, versions):
     return e["id"], False
 
 
+def portraits(offline):
+    src = BUILD / "gifts/gifts.json"
+    nbs = {n: v["id"] for n, v in load(src if src.exists() else GAME / "gifts.json")["neighbors"].items() if v.get("gifts_active_1_0")}
+    out = out_dir("npc")
+    todo = {n: i for n, i in nbs.items() if not (GAME / "npc" / f"{i}.png").exists() and not (out / f"{i}.png").exists()}
+    if not todo or offline:
+        print(f"npc: {len(todo)} portraits missing (offline)" if todo else "npc: nothing new")
+        return
+    versions = list(dict.fromkeys([vkey(), load(CACHE / "starcove_ids.json")["version"]]))
+    miss = []
+    for n, i in todo.items():
+        data = next(filter(None, (get(NPC.format(v, i)) for v in versions)), None)
+        if data:
+            save_png(data, out / f"{i}.png")
+        else:
+            miss.append(n)
+        time.sleep(.25)
+    print(f"npc: downloaded {len(todo) - len(miss)}, missing {len(miss)}", miss)
+
+
 def main():
     offline = "--offline" in sys.argv
+    portraits(offline)
+    if "--npc" in sys.argv:
+        return
     ents = load(BUILD / "database/items.json") + load(BUILD / "database/creatures.json")
     todo = [e for e in ents if not (GAME / "icons" / f"{e['id']}.png").exists() and not (OUT / f"{e['id']}.png").exists()]
     if not todo:

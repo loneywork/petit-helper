@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 import i18n
-from recognize import (DATA, IconDB, cell_patch, detect_tab, find_cells, find_square_cells, imread, read_count, read_square_count, restore,
+from recognize import (DATA, IconDB, cell_patch, find_cells, find_square_cells, imread, open_bag, read_count, read_square_count,
                        ring_color, square_patch)
 
 GAME = DATA / "game"
@@ -25,6 +25,7 @@ def load(path):
 
 ITEMS = load(GAME / "items.json")
 RECIPES = load(GAME / "recipes.json")
+EFFECTS = load(GAME / "effects.json")["effects"]  # эффекты блюд: описание, длительность, для чего (tools/pipeline/build_effects.py)
 TAGS_RU_GAME = load(GAME / "tags_ru.json")
 ALIASES = {a: n for n, v in ITEMS.items() for a in v.get("aliases") or []}
 
@@ -74,16 +75,45 @@ def classify(db, patch, bg):
     return {"name": best, "sure": sure, "candidates": [n for _, n in names], "dist": float(d1)}
 
 
-def scan_image(im, db, clothing=False, restored=False):
+def scan_image(im, db, clothing=False, restored=False, cells=None):
     """Ячейки одного скриншота: название, количество, уверенность, кандидаты, рамка и сам образец.
     clothing=True — вкладка «Одежда»: db — база одежды, счётчиков на ячейках нет (каждая ячейка — одна вещь).
-    restored — второе значение recognize.restore(im)."""
+    restored — второе значение recognize.restore(im); cells — уже найденные рамки."""
     out = []
-    for x, y, r in find_cells(im, restored):
+    for x, y, r in find_cells(im, restored) if cells is None else cells:
         patch, bg = cell_patch(im, x, y, r), ring_color(im, x, y, r)
         out.append({**classify(db, patch, bg), "count": 1 if clothing else int(read_count(im, x, y, r)),
                     "box": (int(x), int(y), int(r)), "patch": patch, "bg": [float(v) for v in bg], "clothing": clothing})
     return out
+
+
+KIND_TAB = {"creature": "creatures", "dish": "food"}  # остальное — «Посевы и материалы»
+
+
+def scan_bag(im, db, cloth_db=None):
+    """Снимок (целый, обрезанный, с двух мониторов) → (recognize.Bag, ячейки). cloth_db — функция, отдающая базу одежды;
+    без неё одежда пропускается. Если вкладок не видно, вкладку выводим из предметов, а картинку, где мало что узнано,
+    считаем посторонней: ячеек нет."""
+    bag = open_bag(im)
+
+    def read(clothing):
+        if clothing and not cloth_db:
+            return []
+        return scan_image(bag.im, cloth_db() if clothing else db, clothing, bag.restored, bag.cells)
+
+    def share(cells):
+        return sum(c["sure"] for c in cells) / max(1, len(cells))
+    cells = read(bag.tab == "clothing")
+    if bag.tab is None and cells:
+        if share(cells) < 0.6 and share(cl := read(True)) > share(cells):
+            bag.tab, cells = "clothing", cl
+        if share(cells) < 0.5:
+            bag.tab = None
+            return bag, []
+        if bag.tab is None:
+            tabs = Counter(KIND_TAB.get(ITEMS[c["name"]]["kind"], "plants") for c in cells if c["sure"] and c["name"] in ITEMS)
+            bag.tab = max(tabs, key=tabs.get)
+    return bag, cells
 
 
 def scan_squares(im, db, hotbar_db=None):
@@ -119,10 +149,11 @@ def recognize(paths, db):
         im = imread(p)
         if im is None:
             sys.exit(f"не открыть {p}")
-        im, restored = restore(im)
-        cells = scan_image(im, db, restored=restored) if detect_tab(im) != "clothing" else []
+        bag, cells = scan_bag(im, db)
         if not cells:
             print(f"{p}: не нашёл ячеек инвентаря", file=sys.stderr)
+        elif bag.partial:
+            print(f"{p}: видно не всё, сними окно игры целиком", file=sys.stderr)
         shots.append([(c["name"], c["count"]) for c in cells if c["sure"]])
         unsure += [(p, c["name"], c["candidates"][1:], c["count"]) for c in cells if not c["sure"]]
     return merge_shots(shots), unsure
@@ -132,6 +163,11 @@ def recognize(paths, db):
 
 def fits(name, slot):
     """Подходит ли предмет в слот. Качество в слоте — точное (Stellar не идёт в Rare-слот)."""
+    known = _SLOT_FITS.get(id(slot))  # слоты рецептов живут всё время работы, поэтому id их различает
+    return name in known if known is not None else _fits(name, slot)
+
+
+def _fits(name, slot):
     if "item" in slot:
         return name == slot["item"]
     v = ITEMS.get(name)
@@ -140,6 +176,17 @@ def fits(name, slot):
     tags = set(v["tags"])
     return any(all(t in tags for t in a["tags"]) and (not a["quality"] or QUALITY_TAG[a["quality"]] in tags)
                for a in slot.get("alts", []))
+
+
+_SLOT_FITS = {id(s): frozenset(n for n in {*ITEMS, *([s["item"]] if "item" in s else [])} if _fits(n, s)) for r in RECIPES for s in r["slots"] or []}
+
+
+def slot_key(slot):
+    """Ключ слота: у одинаковых требований разных рецептов он один (EN-имя предмета или выражение из игры)."""
+    return slot.get("item") or slot["expr"]
+
+
+SLOTS = {slot_key(s): s for r in RECIPES for s in r["slots"] or []}
 
 
 def how_to_get(h):
@@ -194,6 +241,31 @@ def recipes():
     return out
 
 
+FIXED_PRICES = {n: v["price"] for n, v in load(GAME / "prices.json").get("dishes", {}).items() if v.get("pricing") == "fixed" and v.get("price")}
+_MIN_PRICE = {}
+
+
+def sell_price(name):
+    return ITEMS.get(name, {}).get("sell") or 0
+
+
+def dish_price(r, picks=None):
+    """Примерная цена продажи блюда: (сколько, вид). Вид: "fixed" — цена задана в игре; "picks" — сумма цен ингредиентов picks;
+    "from" — минимум, из самых дешёвых подходящих. Надбавка за мастерство (+10…20 %) не входит: программа его не знает.
+    Формулы в таблицах игры нет, она из тестов игроков (research/prices/REPORT.md); BItemCfg.price (10/20/50) — не цена продажи."""
+    if r["name"] in FIXED_PRICES:
+        return FIXED_PRICES[r["name"]], "fixed"
+    if not r["slots"]:
+        return None, None
+    if picks:
+        return sum(map(sell_price, picks)), "picks"
+    if r["name"] not in _MIN_PRICE:
+        low = [min((sell_price(n) for n in ITEMS if fits(n, s)), default=None) for s in r["slots"]]
+        _MIN_PRICE[r["name"]] = None if None in low else sum(low)
+    v = _MIN_PRICE[r["name"]]
+    return v, "from" if v is not None else None
+
+
 def assign(slots, inv):
     """Подбор предметов в слоты; сначала самые узкие слоты, внутри — самое дешёвое и обильное."""
     order = sorted(range(len(slots)), key=lambda i: sum(1 for n in inv if fits(n, slots[i])))
@@ -238,12 +310,14 @@ def slot_text(slot, lang="en"):
 
 
 def missing_slots(slots, inv):
-    """Слоты, которые не заполнить: ищем наибольшее подмножество слотов, которое заполняется."""
+    """Слоты, которые не заполнить: ищем наибольшее подмножество слотов, которое заполняется. Из равных вариантов —
+    тот, где недостающее закрыть проще (подходит больше предметов): «любая рыба», а не «морская рыба [Особое]»."""
     n = len(slots)
     for size in range(n, -1, -1):
-        for keep in itertools.combinations(range(n), size):
-            if assign([slots[i] for i in keep], inv):
-                return [slots[i] for i in range(n) if i not in keep]
+        rest = [[slots[i] for i in range(n) if i not in keep] for keep in itertools.combinations(range(n), size)
+                if assign([slots[i] for i in keep], inv)]
+        if rest:
+            return max(rest, key=lambda m: min((len(_SLOT_FITS[id(s)]) for s in m), default=0))
     return slots
 
 

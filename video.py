@@ -10,7 +10,8 @@ import cv2
 import numpy as np
 
 import petit_cook as pc
-from recognize import cell_patch, count_score, detect_tab, find_cells, masks, read_count, restore, ring_color
+from recognize import (cell_patch, count_score, detect_tab, fills_screen, find_cells, frame_by_rail, game_view, masks, read_count,
+                       restore, ring_color)
 
 SAMPLE_FPS = 30
 COLS = 4
@@ -21,6 +22,7 @@ MOVED = 1.5                  # средняя разница панели, с к
 STEADY = 3                   # столько одинаковых кадров подряд — картинка устоялась (не анимация открытия)
 SAME_ROWS = 18.0             # средняя разница ячеек, при которой ряды считаются теми же
 MAX_VIEWS = 7                # сколько снимков одной ячейки хранить
+SEEK = 15                    # раз в столько кадров ищем, где на записи игра, пока рюкзак не открыли
 DIGIT_SCALES = (0.96, 0.98, 1.0, 1.02, 1.04)
 D = 16
 _DISC = masks(D)[0]
@@ -146,8 +148,25 @@ def _recognize(db, views, clothing, scale):
     return {**best, "count": count, "clothing": clothing}
 
 
+def _game(im):
+    """Где игра на кадре записи: () — во весь кадр, (x0, y0, высота) — часть кадра (два монитора), None — рюкзака не видно."""
+    full = restore(im)[0]
+    if fills_screen(full) or detect_tab(full):
+        return ()
+    f = frame_by_rail(im)
+    return f and f[:3]
+
+
 def read_pages(path):
     """Генератор: доли готовности 0…1, последним — Stitcher со страницами. ValueError — файл не читается как видео."""
+    st = yield from _read(path, None)
+    if isinstance(st, tuple):  # игра занимает часть кадра: читаем запись заново, вырезая её
+        st = yield from _read(path, st)
+    yield st
+
+
+def _read(path, box):
+    """Один проход по записи. box — где игра (см. _game); без него ищем сами и, если игра не во весь кадр, возвращаем место."""
     cap = cv2.VideoCapture(str(path))
     try:
         total = cap.get(cv2.CAP_PROP_FRAME_COUNT)
@@ -161,6 +180,12 @@ def read_pages(path):
             ok, im = cap.retrieve()
             if not ok:
                 continue
+            if box is None and (n - 1) % (step * SEEK) == 0:
+                box = _game(im)
+                if box:
+                    return box
+            if box:
+                im = game_view(im, *box)[0]
             h, w = im.shape[:2]
             panel = cv2.resize(im[int(h * VIEW[0]):int(h * VIEW[1]), int(w * 0.66):int(w * 0.99)], None, fx=0.25, fy=0.25,
                                interpolation=cv2.INTER_AREA)
@@ -174,7 +199,7 @@ def read_pages(path):
         if held is None:
             raise ValueError("not a video")
         st.add(held, steady)
-        yield st
+        return st
     finally:
         cap.release()
 

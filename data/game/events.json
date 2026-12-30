@@ -1,0 +1,295 @@
+{
+ "meta": {
+  "version": "6985807-d1911420-r1882322"
+ },
+ "events": [
+  {
+   "from": "2026-12-20 06:00:00",
+   "to": "2026-12-21 05:59:59",
+   "text": {
+    "en": [
+     "Send a gift through the Gift Exchange",
+     "Obtain Starry Surprise Day furniture",
+     "Put on the Starlight Parade Hat",
+     "Play the Hat-Trick Magic Wheel"
+    ],
+    "ru": [
+     "Примите участие в обмене звёздными сюрпризами и отправьте звёздный сюрприз",
+     "Получите мебель Праздника звёздных сюрпризов",
+     "Наденьте шляпу «Звёздный парад»",
+     "Сыграйте в Колесо фокусов"
+    ],
+    "chs": [
+     "在星礼交换中 送出星礼",
+     "获得星礼节的家具",
+     "戴上星礼巡乐帽",
+     "参与礼帽魔术大转盘"
+    ],
+    "cht": [
+     "在星禮交換中 送出星禮",
+     "獲得星禮節的家具",
+     "戴上星禮巡樂帽",
+     "參與禮帽魔術大轉盤"
+    ],
+    "jp": [
+     "星礼交換で 星礼を贈る",
+     "星礼祭の家具を獲得する",
+     "星礼パレードの帽子をかぶる",
+     "マジカルハット・ルーレットに参加する"
+    ],
+    "kr": [
+     "별 선물 교환에서 별 선물 보내기",
+     "별 선물 축제 가구 획득",
+     "별 선물 퍼레이드 모자 쓰기",
+     "마술모자 룰렛 참여하기"
+    ],
+    "de": [
+     "Verschenke Sternengaben beim Sternengaben-Tausch.",
+     "Erhalte Möbel zum Sternengabenfest",
+     "Setz den Hut „Sternenparade“ auf",
+     "Spiel das Glücksrad „Hutzauber“"
+    ],
+    "fr": [
+     "Envoie une surprise stellaire dans l'échange de surprises stellaires",
+     "Obtiens du mobilier de la journée des surprises stellaires",
+     "Mets le chapeau fête stellaire",
+     "Joue à la Roue magique du tour du chapeau"
+    ],
+    "es": [
+     "Entrega regalos estelares en el intercambio de regalos",
+     "Consigue los muebles del Festival Regaloestelar",
+     "Ponte el gorro de Desfile estelar",
+     "Participa en la ruleta mágica del truco del sombrero"
+    ],
+    "pt": [
+     "Envie presentes estelares na troca de presentes do Festival Estelar",
+     "Obtenha móveis do Festival Estelar",
+     "Use o Chapéu Festival Estelar",
+     "Participe da Roleta da Cartola Mágica"
+    ],
+    "it": [
+     "Invia dei Doni stellari nello Scambio di doni stellari",
+     "Ottieni elementi d'arredo della Festa dei Doni stellari",
+     "Indossa il cappello da parata Dono stellare",
+     "Partecipa alla Ruota magica del cappello"
+    ],
+    "id": [
+     "Kirim Starry Surprise di Starry Surprise Gift Exchange",
+     "Dapatkan furnitur Hari Kejutan Bintang",
+     "Pakai Starlight Parade Hat",
+     "Main Hat-Trick Magic Wheel"
+    ],
+    "th": [
+     "มอบของขวัญดวงดาว ในการแลกของขวัญดวงดาว",
+     "ได้รับเฟอร์นิเจอร์เทศกาลของขวัญดวงดาว",
+     "สวมหมวกพาเหรดดวงดาว",
+     "เล่นวงล้อหมวกมายากล"
+    ],
+    "tr": [
+     "Yıldızbaşı Hediyesi takasında Yıldızbaşı Hediyesi gönder",
+     "Yıldızbaşı Günü mobilyası elde et",
+     "Yıldızlı Geçit Şapkasını tak",
+     "Şapka Çıkartan Sihirli Çark oyna"
+    ],
+    "vi": [
+     "Trong Đổi Quà Tinh Tú, tặng Quà Tinh Tú",
+     "Nhận nội thất Lễ Hội Quà Tinh Tú",
+     "Đội Mũ Diễu Hành Quà Tinh Tú",
+     "Tham gia Vòng Quay Ma Thuật Mũ"
+    ]
+   }
+  },
+  {
+   "from": "2026-12-31 06:00:00",
+   "to": "2027-01-01 05:59:59",
+   "text": {
+    "en": [
+     "Harvest 10 flowers",
+     "Put on the 2027 Party Boppers",
+     "Give gifts to Neighbors",
+     "Play the Hat-Trick Magic Wheel"
+    ],
+    "ru": [
+     "Соберите 10 цветов",
+     "Наденьте ободок «Время 2027»",
+     "Подарите подарки соседям",
+     "Сыграйте в Колесо фокусов"
+    ],
+    "chs": [
+     "收获10朵鲜花",
+     "戴上「2027时光发箍」",
+     "对友邻赠礼",
+     "参与礼帽魔术大转盘"
+    ],
+    "cht": [
+     "收獲10朵鮮花",
+     "戴上「2027時光髮箍」",
+     "贈禮給友鄰",
+     "參與禮帽魔術大轉盤"
+    ],
+    "jp": [
+     "花を10本収穫する",
+     "「2027年のカチューシャ」をつける",
+     "ご近所さんにプレゼントを贈る",
+     "マジカルハット・ルーレットに参加する"
+    ],
+    "kr": [
+     "꽃 10송이 수확하기",
+     "「2027 헤어밴드」 착용하기",
+     "이웃에게 선물하기",
+     "마술모자 룰렛 참여하기"
+    ],
+    "de": [
+     "Ernte 10 Blumen",
+     "Setz den „2027-Party-Haarreif“ auf",
+     "Gib Nachbarn Geschenke",
+     "Spiel das Glücksrad „Hutzauber“"
+    ],
+    "fr": [
+     "Récolte 10 fleurs",
+     "Mets le bandeau festif 2027",
+     "Offre des cadeaux aux voisins",
+     "Joue à la Roue magique du tour du chapeau"
+    ],
+    "es": [
+     "Cosecha 10 flores",
+     "Ponte la diadema festiva de 2027",
+     "Da regalos a los vecinos",
+     "Participa en la ruleta mágica del truco del sombrero"
+    ],
+    "pt": [
+     "Colete 10 flores",
+     "Equipe a \"Tiara do Ano 2027\"",
+     "Dê presentes para os vizinhos",
+     "Participe da Roleta da Cartola Mágica"
+    ],
+    "it": [
+     "Raccogli 10 fiori",
+     "Indossa il Cerchietto da festa 2027",
+     "Dona un regalo a un vicino",
+     "Partecipa alla Ruota magica del cappello"
+    ],
+    "id": [
+     "Panen 10 bunga",
+     "Pakai 2027 Party Boppers",
+     "Beri hadiah kepada Tetangga",
+     "Main Hat-Trick Magic Wheel"
+    ],
+    "th": [
+     "เก็บเกี่ยวดอกไม้ 10 ดอก",
+     "สวม \"ที่คาดผมปาร์ตี้ 2027\"",
+     "มอบของขวัญให้เพื่อนบ้าน",
+     "เล่นวงล้อหมวกมายากล"
+    ],
+    "tr": [
+     "10 çiçek topla",
+     "\"2027 Saç Bandı\" tak",
+     "Komşulara hediye ver",
+     "Şapka Çıkartan Sihirli Çark oyna"
+    ],
+    "vi": [
+     "Thu hoạch 10 bông hoa",
+     "Đeo \"Băng Đô Thời Gian 2027\"",
+     "Tặng quà cho hàng xóm",
+     "Tham gia Vòng Quay Ma Thuật Mũ"
+    ]
+   }
+  },
+  {
+   "from": "2027-02-06 06:00:00",
+   "to": "2027-02-07 05:59:59",
+   "text": {
+    "en": [
+     "Obtain Festive Xiuqiu",
+     "Buy a Spring Revel Red Envelope",
+     "Gift a Spring Revel Red Envelope",
+     "Play the Hat-Trick Magic Wheel"
+    ],
+    "ru": [
+     "Получите маленький весенний сюцю",
+     "Купите весенний конверт",
+     "Подарите весенний конверт",
+     "Сыграйте в Колесо фокусов"
+    ],
+    "chs": [
+     "获得新春小绣球",
+     "购买新春红包",
+     "赠送新春红包",
+     "参与礼帽魔术大转盘"
+    ],
+    "cht": [
+     "獲得新春小繡球",
+     "購買新春紅包",
+     "贈送新春紅包",
+     "參與禮帽魔術大轉盤"
+    ],
+    "jp": [
+     "新春の毬玉を獲得する",
+     "新春のお祝い袋を購入する",
+     "新春のお祝い袋を贈る",
+     "マジカルハット・ルーレットに参加する"
+    ],
+    "kr": [
+     "새봄맞이 비단공 획득",
+     "새봄맞이 복주머니 구매하기",
+     "새봄맞이 복주머니 선물하기",
+     "마술모자 룰렛 참여하기"
+    ],
+    "de": [
+     "Erhalte Xiuqiu zum Frühlingsfestival",
+     "Kauf Rote Umschläge zum Frühlingsfestival.",
+     "Verschenk Rote Umschläge zum Frühlingsfestival.",
+     "Spiel das Glücksrad „Hutzauber“"
+    ],
+    "fr": [
+     "Obtiens des boules brodées de printemps",
+     "Achète une enveloppe rouge de la fête de printemps",
+     "Offre une enveloppe rouge de la fête de printemps",
+     "Joue à la Roue magique du tour du chapeau"
+    ],
+    "es": [
+     "Obtén la borla de Júbilo Primaveral",
+     "Compra sobres rojos de Júbilo Primaveral",
+     "Envía sobres rojos de Júbilo Primaveral",
+     "Participa en la ruleta mágica del truco del sombrero"
+    ],
+    "pt": [
+     "Obter Bolinha do Festival Primaveril",
+     "Comprar Envelope Vermelho do Festival Primaveril",
+     "Presentear com envelope vermelho do Festival Primaveril",
+     "Participe da Roleta da Cartola Mágica"
+    ],
+    "it": [
+     "Ottieni Sfere ricamate festive",
+     "Compra una Busta rossa della Festa di primavera",
+     "Regala una busta rossa della Festa di primavera",
+     "Partecipa alla Ruota magica del cappello"
+    ],
+    "id": [
+     "Dapatkan Festive Xiuqiu",
+     "Beli Spring Revel Red Envelope",
+     "Berikan Spring Revel Red Envelope",
+     "Main Hat-Trick Magic Wheel"
+    ],
+    "th": [
+     "ได้รับลูกบอลแพรปักรับวสันต์",
+     "ซื้อซองแดงรับวสันต์",
+     "มอบซองแดงรับวสันต์",
+     "เล่นวงล้อหมวกมายากล"
+    ],
+    "tr": [
+     "Bayram Xiuqiu'su elde et",
+     "Bahar Bayramı kırmızı zarfı satın al",
+     "Bahar Bayramı kırmızı zarfı hediye et",
+     "Şapka Çıkartan Sihirli Çark oyna"
+    ],
+    "vi": [
+     "Nhận Tú Cầu Nhỏ Ngày Xuân",
+     "Mua Phong Bì May Mắn Tân Xuân",
+     "Tặng Phong Bì May Mắn Tân Xuân",
+     "Tham gia Vòng Quay Ma Thuật Mũ"
+    ]
+   }
+  }
+ ]
+}
